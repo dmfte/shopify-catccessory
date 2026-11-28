@@ -11,7 +11,7 @@
   }
 {% endstylesheet %}
 
-<div class="{% if section.settings.full_width == false%} page-width{% endif %}">
+<div class="color-{{ section.settings.color_scheme }}{% if section.settings.full_width == false %} page-width{% endif %}">
   {% content_for 'blocks' %}
 </div>
 
@@ -19,6 +19,16 @@
 {
   "name": "Theme-blocks section",
   "settings": [
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
     {
       "type": "header",
       "content": "Create a custom section with theme blocks"
