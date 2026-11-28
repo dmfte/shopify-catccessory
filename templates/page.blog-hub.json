@@ -159,10 +159,7 @@
                     "label": "Feline Psychology",
                     "link": "#shopify-section-cat-feline-psychology",
                     "open_in_new_tab": false,
-                    "width": "220px",
-                    "alignment": "center",
                     "style": "secondary",
-                    "font_size": 12,
                     "animate_tail": true,
                     "padding_top": 0,
                     "padding_bottom": 0,
@@ -171,7 +168,10 @@
                     "padding_top_mobile": 0,
                     "padding_bottom_mobile": 0,
                     "padding_left_mobile": 0,
-                    "padding_right_mobile": 0
+                    "padding_right_mobile": 0,
+                    "width_unit": "px",
+                    "width_px": 220,
+                    "label_size": 16
                   },
                   "blocks": {}
                 },
@@ -181,10 +181,7 @@
                     "label": "Cat Care & Grooming",
                     "link": "#shopify-section-cat-grooming-care",
                     "open_in_new_tab": false,
-                    "width": "220px",
-                    "alignment": "center",
                     "style": "secondary",
-                    "font_size": 12,
                     "animate_tail": true,
                     "padding_top": 0,
                     "padding_bottom": 0,
@@ -193,7 +190,10 @@
                     "padding_top_mobile": 0,
                     "padding_bottom_mobile": 0,
                     "padding_left_mobile": 0,
-                    "padding_right_mobile": 0
+                    "padding_right_mobile": 0,
+                    "width_unit": "px",
+                    "width_px": 220,
+                    "label_size": 16
                   },
                   "blocks": {}
                 },
@@ -203,10 +203,7 @@
                     "label": "Feline Wellness",
                     "link": "#shopify-section-cat-feline-wellness",
                     "open_in_new_tab": false,
-                    "width": "220px",
-                    "alignment": "center",
                     "style": "secondary",
-                    "font_size": 12,
                     "animate_tail": true,
                     "padding_top": 0,
                     "padding_bottom": 0,
@@ -215,7 +212,10 @@
                     "padding_top_mobile": 0,
                     "padding_bottom_mobile": 0,
                     "padding_left_mobile": 0,
-                    "padding_right_mobile": 0
+                    "padding_right_mobile": 0,
+                    "width_unit": "px",
+                    "width_px": 220,
+                    "label_size": 16
                   },
                   "blocks": {}
                 },
@@ -225,10 +225,7 @@
                     "label": "Feline Curiosities",
                     "link": "#shopify-section-cat-feline-curiosities",
                     "open_in_new_tab": false,
-                    "width": "220px",
-                    "alignment": "center",
                     "style": "secondary",
-                    "font_size": 12,
                     "animate_tail": true,
                     "padding_top": 0,
                     "padding_bottom": 0,
@@ -237,7 +234,10 @@
                     "padding_top_mobile": 0,
                     "padding_bottom_mobile": 0,
                     "padding_left_mobile": 0,
-                    "padding_right_mobile": 0
+                    "padding_right_mobile": 0,
+                    "width_unit": "px",
+                    "width_px": 220,
+                    "label_size": 16
                   },
                   "blocks": {}
                 }
@@ -261,6 +261,7 @@
         "intro_col"
       ],
       "settings": {
+        "color_scheme": "scheme-1",
         "full_width": false
       }
     },

@@ -1,5 +1,12 @@
+{% doc %}
+  Self-contained product card. Uses the picked product, or the closest one (product template, collection
+  loop) when none is picked. Only the title is a link; in clickable mode it stretches over the card,
+  so screen readers hear the product name instead of the whole card. ADD TO CART submits in the
+  background, updates the cart icon and drawer, and announces the result in a status region.
+{% enddoc %}
+
 {% liquid
-  assign product = block.settings.product
+  assign product = block.settings.product | default: closest.product
 
   assign card_title = block.settings.title_override | strip
   if card_title == blank
@@ -21,10 +28,25 @@
   assign variant = product.selected_or_first_available_variant | default: product.variants.first
 
   assign clickable = block.settings.clickable
+  if product == blank
+    assign clickable = false
+  endif
+
+  assign heading_level = block.settings.heading_level | default: 'h3'
+  assign title_class = block.settings.type_preset
+  if title_class == blank or title_class == 'default'
+    assign title_class = 'h4'
+  endif
+
+  assign image_alt = card_image.alt
+  if image_alt == card_title
+    assign image_alt = ''
+  endif
 %}
 {% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings, display: 'flex' %}
+
   #shopify-block-{{ block.id }} {
-    display: flex;
     flex-direction: column;
     gap: {{ block.settings.gap }}px;
     width: 100%;
@@ -40,17 +62,23 @@
       | image_tag:
         widths: '240, 480, 720, 960, 1200, 1600',
         sizes: 'auto, (min-width: 750px) 33vw, 100vw',
-        alt: card_title,
+        alt: image_alt,
         loading: 'lazy',
         class: 'pcard-image'
     }}
   {%- elsif request.design_mode -%}
-    <div class="pcard-image-placeholder">Product image</div>
+    <div class="blk-empty">{{ 'blk.placeholders.product_image' | t }}</div>
   {%- endif -%}
 {%- endcapture -%}
 {%- capture title_html -%}
   {%- if card_title != blank -%}
-    <h4 class="pcard-title">{{ card_title | escape }}</h4>
+    <{{ heading_level }} class="pcard-title {{ title_class }}">
+      {%- if clickable -%}
+        <a class="pcard-link" href="{{ product.url }}">{{ card_title | escape }}</a>
+      {%- else -%}
+        {{- card_title | escape -}}
+      {%- endif -%}
+    </{{ heading_level }}>
   {%- endif -%}
 {%- endcapture -%}
 {%- capture description_html -%}
@@ -67,7 +95,9 @@
   {%- if product != blank -%}
     <div class="pcard-price-row">
       {%- if show_compare -%}
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
         <s class="pcard-compare">{{ compare_at | money }}</s>
+        <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
       {%- endif -%}
       <span class="pcard-price">{{ product.price | money }}</span>
       {%- if block.settings.show_discount_pill and block.settings.discount_pill_text != blank -%}
@@ -86,65 +116,75 @@
   {%- endfor -%}
 {%- endcapture -%}
 {%- capture shop_now_html -%}
-  {%- if block.settings.show_shop_now -%}
-    {%- assign shop_now_label = block.settings.shop_now_label | default: 'SHOP NOW' -%}
-    {%- assign cat_classes = 'pcard-cat-btn pcard-cat-btn--animated' -%}
-    {%- if block.settings.shop_now_full_width -%}
-      {%- assign cat_classes = cat_classes | append: ' pcard-cat-btn--full' -%}
-    {%- endif -%}
-    {%- if clickable and product != blank -%}
-      <span class="{{ cat_classes }}"><span class="pcard-cat-shape">{{ shop_now_label | escape }}</span></span>
-    {%- else -%}
-      <a class="{{ cat_classes }}" href="{{ product.url | default: '#' }}"><span class="pcard-cat-shape">{{ shop_now_label | escape }}</span></a>
-    {%- endif -%}
+  {%- if block.settings.show_shop_now and block.settings.shop_now_label != blank -%}
+    <div class="pcard-shop-now{% if block.settings.shop_now_full_width %} pcard-shop-now--full{% endif %}">
+      {% render 'blk_cat-shape',
+        label: block.settings.shop_now_label,
+        url: product.url,
+        animate: true,
+        decorative: clickable
+      %}
+    </div>
   {%- endif -%}
 {%- endcapture -%}
 {% if product == blank and request.design_mode %}
-  <div class="pcard-empty-hint" {{ block.shopify_attributes }}>Select a product</div>
+  <div class="blk-empty">{{ 'blk.placeholders.select_product' | t }}</div>
 {% endif %}
-{% if clickable and product != blank %}
-  <a class="pcard-main" href="{{ product.url }}" {{ block.shopify_attributes }}>
-    {{ ordered_html }}
-    {{ shop_now_html }}
-  </a>
-{% else %}
-  <div
-    class="pcard-main"
-    {% unless product == blank and request.design_mode %}
-      {{- block.shopify_attributes -}}
-    {% endunless %}
-  >
-    {{ ordered_html }}
-    {{ shop_now_html }}
-  </div>
-{% endif %}
+<div
+  class="pcard-main{% if clickable %} pcard-main--clickable cat-btn-trigger{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  {{ ordered_html }}
+  {{ shop_now_html }}
+</div>
 {% if block.settings.show_atc and product != blank %}
-  {% form 'product', product, class: 'pcard-atc-form' %}
+  {% form 'product', product, class: 'pcard-atc-form', data-product-id: product.id %}
     <input type="hidden" name="id" value="{{ variant.id }}">
     {% if block.settings.show_qty_selector %}
       <div class="pcard-qty">
-        <button type="button" class="pcard-qty-btn" data-pcard-qty="minus" aria-label="Decrease quantity">
+        <button
+          type="button"
+          class="pcard-qty-btn blk-focus"
+          data-pcard-qty="minus"
+          aria-label="{{ 'accessibility.decrease_quantity' | t }}: {{ card_title | escape }}"
+        >
           &minus;
         </button>
         <input
-          class="pcard-qty-input"
+          class="pcard-qty-input blk-focus"
           type="number"
           name="quantity"
           value="1"
           min="1"
           inputmode="numeric"
-          aria-label="Quantity"
+          aria-label="{{ 'accessibility.quantity' | t }}: {{ card_title | escape }}"
         >
-        <button type="button" class="pcard-qty-btn" data-pcard-qty="plus" aria-label="Increase quantity">+</button>
+        <button
+          type="button"
+          class="pcard-qty-btn blk-focus"
+          data-pcard-qty="plus"
+          aria-label="{{ 'accessibility.increase_quantity' | t }}: {{ card_title | escape }}"
+        >
+          +
+        </button>
       </div>
     {% else %}
       <input type="hidden" name="quantity" value="1">
     {% endif %}
-    {% if variant.available %}
-      <button type="submit" class="pcard-atc-btn">ADD TO CART</button>
-    {% else %}
-      <button type="submit" class="pcard-atc-btn" disabled>SOLD OUT</button>
-    {% endif %}
+    <button type="submit" class="pcard-atc-btn blk-focus" {% unless variant.available %}disabled{% endunless %}>
+      {%- if variant.available -%}
+        {{ 'products.product.add_to_cart' | t }}
+      {%- else -%}
+        {{ 'products.product.sold_out' | t }}
+      {%- endif -%}
+      <span class="visually-hidden">: {{ card_title | escape }}</span>
+    </button>
+    <div
+      class="pcard-status"
+      role="status"
+      data-added="{{ 'products.product.added_to_cart' | t | escape }}: {{ card_title | escape }}"
+      data-error="{{ 'products.product.add_to_cart_error' | t | escape }}"
+    ></div>
   {% endform %}
 {% endif %}
 
@@ -172,17 +212,6 @@
     height: auto;
   }
 
-  .pcard-image-placeholder,
-  .pcard-empty-hint {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 150px;
-    outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
-    outline-offset: -2px;
-    color: rgb(var(--color-foreground-rgb) / 0.5);
-  }
-
   .pcard-description > p:first-child {
     margin-top: 0;
   }
@@ -199,7 +228,7 @@
   }
 
   .pcard-compare {
-    opacity: 0.6;
+    color: rgb(var(--color-foreground-rgb) / 0.75);
   }
 
   .pcard-pill {
@@ -214,92 +243,42 @@
     white-space: nowrap;
   }
 
-  /* SHOP NOW: hardcoded cat-button shape (see blk_button-cat-1), 190x50 native 117.8x35 */
-  .pcard-cat-btn {
-    display: block;
+  .pcard-main--clickable {
     position: relative;
+
+    & .pcard-description a {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  .pcard-link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--color-foreground);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  .pcard-shop-now {
     width: 190px;
     max-width: 100%;
-    height: 50px;
-    margin: 0 auto 0 0;
-    text-decoration: none;
-    cursor: pointer;
   }
 
-  .pcard-cat-shape {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    width: 117.8px;
-    height: 35px;
-    transform-origin: top left;
-    transform: scale(calc(190 / 117.8), calc(50 / 35));
-    background-color: var(--color-primary-button-background);
-    box-sizing: border-box;
-    padding-bottom: 6px;
-    padding-right: 15px;
-    font-size: 12px;
-    line-height: 1;
-    color: var(--color-primary-button-text);
-    transition: background-color 150ms ease, color 150ms ease;
-    clip-path: var(
-      --pcard-rest,
-      path(
-        'M 25 10 C 25 7 24 5 22 3 L 19 6 H 14 L 11 3 C 8 7 5 12 5 16 C 5 20 7 24 8 26 H 17 H 8 C 3 26 2 26 2 28 C 2 30 3 30 6 30 H 17 H 7 C 5 30 3 30 3 32 C 3 35 5 35 6 35 h 84.8 c 4 0 6 -1 8 -3 c 2 -2 3 -5 2 -8 c 3 -4 4 -7 3 -12 c -2 -5 -3 -6 -9 -9 c -3 -1 -5 -2 -7 0 c -2 4 3 5 3 5 c 5 1 5 1 8 3 c 2 2 2 5 1 6 c 0 -2 -2 -4 -3 -5 c -2 -2 -5 -2 -9 -2 z m -19 3 l -3 -1 m 2 3 l -2 0 z'
-      )
-    );
-  }
-
-  /* Full width: the body path is extended by JS so the cat never deforms;
-     its x-scale is constant (150/93), so the native shape is always 62% of the button */
-  .pcard-cat-btn--full {
+  .pcard-shop-now--full {
     width: 100%;
-  }
-
-  .pcard-cat-btn--full .pcard-cat-shape {
-    width: calc(100% * 93 / 150);
-  }
-
-  .pcard-cat-btn:hover .pcard-cat-shape,
-  .pcard-cat-btn:focus-visible .pcard-cat-shape,
-  .pcard-main:hover .pcard-cat-shape {
-    background-color: var(--color-primary-button-hover-background);
-    color: var(--color-primary-button-hover-text);
-  }
-
-  .pcard-cat-btn--animated:hover .pcard-cat-shape,
-  .pcard-main:hover .pcard-cat-btn--animated .pcard-cat-shape {
-    animation: pcard-cat-tail 500ms;
-  }
-
-  @keyframes pcard-cat-tail {
-    0%,
-    100% {
-      clip-path: var(
-        --pcard-rest,
-        path(
-          'M 25 10 C 25 7 24 5 22 3 L 19 6 H 14 L 11 3 C 8 7 5 12 5 16 C 5 20 7 24 8 26 H 17 H 8 C 3 26 2 26 2 28 C 2 30 3 30 6 30 H 17 H 7 C 5 30 3 30 3 32 C 3 35 5 35 6 35 h 84.8 c 4 0 6 -1 8 -3 c 2 -2 3 -5 2 -8 c 3 -4 4 -7 3 -12 c -2 -5 -3 -6 -9 -9 c -3 -1 -5 -2 -7 0 c -2 4 3 5 3 5 c 5 1 5 1 8 3 c 2 2 2 5 1 6 c 0 -2 -2 -4 -3 -5 c -2 -2 -5 -2 -9 -2 z m -19 3 l -3 -1 m 2 3 l -2 0 z'
-        )
-      );
-    }
-    50% {
-      clip-path: var(
-        --pcard-wag,
-        path(
-          'M 25 10 C 25 7 24 5 22 3 L 19 6 H 14 L 11 3 C 8 7 5 12 5 16 C 5 20 7 24 8 26 H 17 H 8 C 3 26 2 26 2 28 C 2 30 3 30 6 30 H 17 H 7 C 5 30 3 30 3 32 C 3 35 5 35 6 35 h 84.8 c 4 0 6 -1 8 -3 c 2 -2 3 -5 2 -8 c 3 -4 5 -8 11 -12 c 3 -3 7 -7 6 -9 c -1 -2 -3 -2 -5 0 c -2 2 -2 2 -4 4 c -2 2 -1 1 -4 5 c -3 4 -4 4 -5 5 c 0 -2 -2 -4 -3 -5 c -2 -2 -5 -2 -9 -2 z m -19 3 l -3 -1 m 2 3 l -2 0 z'
-        )
-      );
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pcard-cat-btn--animated:hover .pcard-cat-shape,
-    .pcard-main:hover .pcard-cat-btn--animated .pcard-cat-shape {
-      animation: none;
-    }
   }
 
   .pcard-atc-form {
@@ -318,7 +297,8 @@
   }
 
   .pcard-qty-btn {
-    width: 34px;
+    width: 44px;
+    min-height: 44px;
     border: none;
     background: none;
     font-size: 16px;
@@ -335,7 +315,9 @@
     width: 44px;
     border: none;
     text-align: center;
-    font-size: 14px;
+    font-size: 16px;
+    color: var(--color-foreground);
+    background: none;
     -moz-appearance: textfield;
     appearance: textfield;
   }
@@ -355,13 +337,27 @@
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 150ms ease, color 150ms ease;
+    }
   }
 
   .pcard-atc-btn:hover:not([disabled]) {
     background-color: var(--color-primary-button-hover-background);
     color: var(--color-primary-button-hover-text);
+  }
+
+  .pcard-status {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: 0.8125rem;
+
+    &:empty {
+      margin-top: -8px;
+    }
   }
 
   .pcard-atc-btn[disabled] {
@@ -371,40 +367,6 @@
 {% endstylesheet %}
 
 {% javascript %}
-  (function () {
-    var PREFIX =
-      'M 25 10 C 25 7 24 5 22 3 L 19 6 H 14 L 11 3 C 8 7 5 12 5 16 C 5 20 7 24 8 26 H 17 H 8 C 3 26 2 26 2 28 C 2 30 3 30 6 30 H 17 H 7 C 5 30 3 30 3 32 C 3 35 5 35 6 35 h ';
-    var REST_SUFFIX =
-      ' c 4 0 6 -1 8 -3 c 2 -2 3 -5 2 -8 c 3 -4 4 -7 3 -12 c -2 -5 -3 -6 -9 -9 c -3 -1 -5 -2 -7 0 c -2 4 3 5 3 5 c 5 1 5 1 8 3 c 2 2 2 5 1 6 c 0 -2 -2 -4 -3 -5 c -2 -2 -5 -2 -9 -2 z m -19 3 l -3 -1 m 2 3 l -2 0 z';
-    var WAG_SUFFIX =
-      ' c 4 0 6 -1 8 -3 c 2 -2 3 -5 2 -8 c 3 -4 5 -8 11 -12 c 3 -3 7 -7 6 -9 c -1 -2 -3 -2 -5 0 c -2 2 -2 2 -4 4 c -2 2 -1 1 -4 5 c -3 4 -4 4 -5 5 c 0 -2 -2 -4 -3 -5 c -2 -2 -5 -2 -9 -2 z m -19 3 l -3 -1 m 2 3 l -2 0 z';
-
-    function updateShape(shape) {
-      // The body's h segment absorbs all extra width (hbody = native width - 33),
-      // so the cat's proportions never change
-      var hbody = Math.max(0, Math.round((shape.offsetWidth - 33) * 100) / 100);
-      shape.style.setProperty('--pcard-rest', "path('" + PREFIX + hbody + REST_SUFFIX + "')");
-      shape.style.setProperty('--pcard-wag', "path('" + PREFIX + hbody + WAG_SUFFIX + "')");
-    }
-
-    var observer = new ResizeObserver(function (entries) {
-      entries.forEach(function (entry) {
-        updateShape(entry.target);
-      });
-    });
-
-    function init(root) {
-      root.querySelectorAll('.pcard-cat-btn--full .pcard-cat-shape').forEach(function (shape) {
-        observer.observe(shape);
-      });
-    }
-
-    init(document);
-    document.addEventListener('shopify:section:load', function (event) {
-      init(event.target);
-    });
-  })();
-
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-pcard-qty]');
     if (!button) return;
@@ -414,26 +376,74 @@
     value = button.dataset.pcardQty === 'plus' ? value + 1 : value - 1;
     input.value = Math.max(1, value);
   });
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form.matches || !form.matches('.pcard-atc-form') || typeof Theme === 'undefined') return;
+    event.preventDefault();
+
+    var status = form.querySelector('.pcard-status');
+    var button = form.querySelector('.pcard-atc-btn');
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    button.setAttribute('aria-disabled', 'true');
+    status.textContent = '';
+
+    var body = new FormData(form);
+    var sectionIds = Array.from(document.querySelectorAll('cart-items-component'), function (component) {
+      return component.dataset.sectionId;
+    }).filter(Boolean);
+    if (sectionIds.length) body.append('sections', sectionIds.join(','));
+
+    fetch(Theme.routes.cart_add_url, { method: 'POST', headers: { Accept: 'application/json' }, body: body })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (result) {
+        if (result.status) {
+          status.textContent = result.description || result.message || status.dataset.error;
+          return;
+        }
+        status.textContent = status.dataset.added;
+
+        return import('@theme/events').then(function (events) {
+          document.dispatchEvent(
+            new events.CartAddEvent({}, String(body.get('id')), {
+              source: 'product-form-component',
+              itemCount: Number(body.get('quantity')) || 1,
+              productId: form.dataset.productId,
+              sections: result.sections,
+            })
+          );
+        });
+      })
+      .catch(function () {
+        if (!status.textContent) status.textContent = status.dataset.error;
+      })
+      .finally(function () {
+        button.removeAttribute('aria-disabled');
+      });
+  });
 {% endjavascript %}
 
 {% schema %}
 {
-  "name": "Product card",
+  "name": "t:blk.names.product_card",
   "settings": [
     {
       "type": "product",
       "id": "product",
-      "label": "Product"
+      "label": "t:blk.settings.product",
+      "info": "t:blk.info.leave_empty_on_product_templates_to_use_the"
     },
     {
       "type": "header",
-      "content": "Element order",
-      "info": "If two elements share a position, they render in the default order"
+      "content": "t:blk.content.element_order",
+      "info": "t:blk.info.if_two_elements_share_a_position_they_render"
     },
     {
       "type": "select",
       "id": "order_image",
-      "label": "Image position",
+      "label": "t:blk.settings.image_position",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" },
@@ -445,7 +455,7 @@
     {
       "type": "select",
       "id": "order_title",
-      "label": "Title position",
+      "label": "t:blk.settings.title_position",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" },
@@ -457,7 +467,7 @@
     {
       "type": "select",
       "id": "order_description",
-      "label": "Description position",
+      "label": "t:blk.settings.description_position",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" },
@@ -469,7 +479,7 @@
     {
       "type": "select",
       "id": "order_price",
-      "label": "Price position",
+      "label": "t:blk.settings.price_position",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" },
@@ -480,63 +490,99 @@
     },
     {
       "type": "header",
-      "content": "Overrides",
-      "info": "Leave empty to use the product's own data"
+      "content": "t:blk.content.overrides",
+      "info": "t:blk.info.leave_empty_to_use_the_product_s_own_data"
     },
     {
       "type": "image_picker",
       "id": "image_override",
-      "label": "Image"
+      "label": "t:blk.settings.image"
     },
     {
       "type": "text",
       "id": "title_override",
-      "label": "Title"
+      "label": "t:blk.settings.title"
     },
     {
       "type": "richtext",
       "id": "description_override",
-      "label": "Description"
+      "label": "t:blk.settings.description"
     },
     {
       "type": "checkbox",
       "id": "use_short_description",
-      "label": "Use short description metafield",
+      "label": "t:blk.settings.use_short_description_metafield",
       "default": true,
-      "info": "Uses custom.short_description; falls back to the product description when empty"
+      "info": "t:blk.info.uses_custom_short_description_falls_back_to"
     },
     {
       "type": "header",
-      "content": "Price"
+      "content": "t:blk.content.title"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.title_level",
+      "options": [
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "h3",
+      "info": "t:blk.info.what_screen_readers_announce_it_does_not_cha"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:blk.settings.title_style",
+      "options": [
+        { "value": "default", "label": "t:blk.options.default" },
+        { "value": "paragraph", "label": "t:blk.options.paragraph" },
+        { "value": "h1", "label": "t:blk.options.h1" },
+        { "value": "h2", "label": "t:blk.options.h2" },
+        { "value": "h3", "label": "t:blk.options.h3" },
+        { "value": "h4", "label": "t:blk.options.h4" },
+        { "value": "h5", "label": "t:blk.options.h5" },
+        { "value": "h6", "label": "t:blk.options.h6" }
+      ],
+      "default": "default",
+      "info": "t:blk.info.uses_a_typography_preset_from_the_theme_sett"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.price"
     },
     {
       "type": "checkbox",
       "id": "show_compare_at",
-      "label": "Show strikethrough price",
+      "label": "t:blk.settings.show_strikethrough_price",
       "default": true,
-      "info": "Uses the product's compare-at price. Hidden when it isn't higher than the price"
+      "info": "t:blk.info.uses_the_product_s_compare_at_price_hidden_w"
     },
     {
       "type": "checkbox",
       "id": "show_discount_pill",
-      "label": "Show discount pill",
+      "label": "t:blk.settings.show_discount_pill",
       "default": false
     },
     {
       "type": "text",
       "id": "discount_pill_text",
-      "label": "Discount pill text",
-      "default": "SALE",
+      "label": "t:blk.settings.discount_pill_text",
+      "default": "t:blk.defaults.sale",
       "visible_if": "{{ block.settings.show_discount_pill }}"
     },
     {
       "type": "header",
-      "content": "Card"
+      "content": "t:blk.content.card"
     },
     {
       "type": "range",
       "id": "gap",
-      "label": "Gap between elements",
+      "label": "t:blk.settings.gap_between_elements",
       "min": 0,
       "max": 60,
       "step": 2,
@@ -546,49 +592,220 @@
     {
       "type": "checkbox",
       "id": "clickable",
-      "label": "Make the whole card clickable",
+      "label": "t:blk.settings.make_the_whole_card_clickable",
       "default": false,
-      "info": "Links the card to the product page"
+      "info": "t:blk.info.links_the_card_to_the_product_page"
     },
     {
       "type": "checkbox",
       "id": "show_shop_now",
-      "label": "Show SHOP NOW button",
+      "label": "t:blk.settings.show_cat_button",
       "default": false
     },
     {
       "type": "text",
       "id": "shop_now_label",
-      "label": "SHOP NOW label",
-      "default": "SHOP NOW",
+      "label": "t:blk.settings.cat_button_label",
+      "default": "t:blk.defaults.shop_now_2",
       "visible_if": "{{ block.settings.show_shop_now }}"
     },
     {
       "type": "checkbox",
       "id": "shop_now_full_width",
-      "label": "Full-width SHOP NOW button",
+      "label": "t:blk.settings.full_width_cat_button",
       "default": false,
-      "info": "The cat stretches its body to fill the card, keeping its proportions",
+      "info": "t:blk.info.the_cat_stretches_its_body_to_fill_the_card",
       "visible_if": "{{ block.settings.show_shop_now }}"
     },
     {
       "type": "checkbox",
       "id": "show_atc",
-      "label": "Show ADD TO CART",
+      "label": "t:blk.settings.show_add_to_cart",
       "default": false
     },
     {
       "type": "checkbox",
       "id": "show_qty_selector",
-      "label": "┗ Show quantity selector",
+      "label": "t:blk.settings.show_quantity_selector",
       "default": true,
       "visible_if": "{{ block.settings.show_atc }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
     }
   ],
   "presets": [
     {
-      "name": "Product card",
-      "category": "Custom blocks"
+      "name": "t:blk.names.product_card",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

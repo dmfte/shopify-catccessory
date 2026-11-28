@@ -1,0 +1,352 @@
+{% doc %}
+  Tabs. Without JavaScript the tabs are stacked sections with their headings; the script builds the
+  tablist from the child blk_tab titles and follows the ARIA tabs pattern (roving tabindex, arrow keys,
+  Home and End).
+{% enddoc %}
+
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+  #shopify-block-{{ block.id }} {
+    box-sizing: border-box;
+    width: 100%;
+    --tabs-gap: {{ block.settings.gap }}px;
+  }
+{% endstyle %}
+<blk-tabs
+  class="blk-tabs"
+  data-label="{{ block.settings.aria_label | escape }}"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</blk-tabs>
+
+{% stylesheet %}
+  .blk-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tabs-gap, 24px);
+
+    & .blk-tabs__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 24px;
+      border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    }
+
+    & .blk-tabs__tab {
+      min-height: 44px;
+      margin-bottom: -1px;
+      padding: 8px 0;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      font: inherit;
+      font-weight: 500;
+      color: var(--color-foreground);
+      background: none;
+      cursor: pointer;
+
+      &:is([aria-selected='true'], :hover) {
+        border-bottom-color: var(--color-primary-button-background);
+      }
+
+      &[aria-selected='true'] {
+        font-weight: 700;
+        color: var(--color-foreground-heading);
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('blk-tabs')) {
+    customElements.define(
+      'blk-tabs',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.list) return;
+          this.panels = Array.from(this.querySelectorAll(':scope > .blk-tab'));
+          if (!this.panels.length) return;
+
+          this.list = document.createElement('div');
+          this.list.className = 'blk-tabs__list';
+          this.list.setAttribute('role', 'tablist');
+          if (this.dataset.label) this.list.setAttribute('aria-label', this.dataset.label);
+
+          this.tabs = this.panels.map((panel, index) => {
+            var title = panel.querySelector(':scope > .blk-tab__title');
+            var tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = 'blk-tabs__tab blk-focus';
+            tab.id = panel.id + '-tab';
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', panel.id);
+            tab.textContent = title ? title.textContent.trim() : String(index + 1);
+            tab.addEventListener('click', () => this.select(index));
+            if (title) title.hidden = true;
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', tab.id);
+            panel.tabIndex = 0;
+            this.list.append(tab);
+            return tab;
+          });
+
+          this.list.addEventListener('keydown', (event) => this.onKeydown(event));
+          this.addEventListener('shopify:block:select', (event) => {
+            var index = this.panels.findIndex((panel) => panel.contains(event.target));
+            if (index >= 0) this.select(index);
+          });
+          this.prepend(this.list);
+          this.select(0);
+        }
+
+        select(index, focus) {
+          this.tabs.forEach((tab, i) => {
+            tab.setAttribute('aria-selected', String(i === index));
+            tab.tabIndex = i === index ? 0 : -1;
+            this.panels[i].hidden = i !== index;
+          });
+          if (focus) this.tabs[index].focus();
+        }
+
+        onKeydown(event) {
+          var current = this.tabs.indexOf(event.target);
+          if (current < 0) return;
+          var forward = getComputedStyle(this).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+          var back = forward === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
+          var last = this.tabs.length - 1;
+          var target;
+          if (event.key === forward) target = current === last ? 0 : current + 1;
+          else if (event.key === back) target = current === 0 ? last : current - 1;
+          else if (event.key === 'Home') target = 0;
+          else if (event.key === 'End') target = last;
+          else return;
+          event.preventDefault();
+          this.select(target, true);
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blk.names.tabs",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "t:blk.settings.accessible_name",
+      "info": "t:blk.info.read_by_screen_readers_only_say_what_the_tab"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:blk.settings.gap_between_tabs_and_content",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "blk_tab" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.tabs",
+      "category": "t:blk.categories.custom_blocks",
+      "blocks": [
+        {
+          "type": "blk_tab",
+          "settings": {
+            "title": "t:blk.defaults.details"
+          }
+        },
+        {
+          "type": "blk_tab",
+          "settings": {
+            "title": "t:blk.defaults.care"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

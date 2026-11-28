@@ -8,6 +8,57 @@
  * ------------------------------------------------------------
  */
 {
+  "blk": {
+    "carousel": {
+      "role": "carousel"
+    },
+    "cat_input": {
+      "label": "Your message"
+    },
+    "form": {
+      "error_choice": "Choose an option.",
+      "error_email": "Enter an email address like name@example.com.",
+      "error_required": "Fill in this field.",
+      "error_url": "Enter a full link, starting with https://",
+      "yes": "Yes"
+    },
+    "metafield": {
+      "no": "No",
+      "yes": "Yes"
+    },
+    "placeholders": {
+      "add_label": "Add a label",
+      "add_text": "Add text",
+      "add_title": "Add a title",
+      "alt_missing": "Add alt text, or mark this image as decorative",
+      "article_image": "Article image",
+      "blog_empty": "This blog has no articles yet",
+      "empty_metafield": "This metafield is empty: {{ key }}",
+      "no_entries": "No entries yet. Set the metaobject type, or add blocks to show instead",
+      "no_policy": "This policy is empty in Settings > Policies",
+      "no_rating": "This product has no reviews yet",
+      "no_references": "No products in this metafield",
+      "no_specs": "No specs: the product metafields are empty",
+      "product_image": "Product image",
+      "select_article": "Select an article",
+      "select_blog": "Select a blog",
+      "select_collection": "Select a collection",
+      "select_product": "Select a product",
+      "select_video": "Select a video"
+    },
+    "rating": {
+      "count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      },
+      "label": "Rated {{ rating }} out of {{ max }}"
+    },
+    "video": {
+      "captions": "Captions",
+      "external": "Video player",
+      "transcript": "Transcript"
+    }
+  },
   "accessibility": {
     "account": "Account",
     "active_filters": "Active filters:",

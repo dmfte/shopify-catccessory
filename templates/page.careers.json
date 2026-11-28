@@ -8,55 +8,905 @@
  * ------------------------------------------------------------
  */{
   "sections": {
-    "main": {
-      "type": "main-page",
+    "careers-hero": {
+      "type": "theme_blocks",
       "blocks": {
-        "heading": {
-          "type": "text",
-          "name": "Title",
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Come make cozy things with us",
           "settings": {
-            "text": "<h1>{{ closest.page.title }}</h1>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-primary--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 40,
+            "padding_bottom": 40,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-4",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
           },
-          "blocks": {}
-        },
-        "page-content": {
-          "type": "page-content",
-          "settings": {},
-          "blocks": {}
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 80,
+                "gap_mobile": 24,
+                "vertical_alignment": "middle",
+                "horizontal_alignment": "space_between",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text_col": {
+                  "type": "blk_flex-col",
+                  "name": "Text side",
+                  "settings": {
+                    "width": "fill",
+                    "max_width": "520px",
+                    "max_width_mobile": "100%",
+                    "gap": 20,
+                    "gap_mobile": 16,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Careers</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h1>Come make cozy things with us</h1>",
+                        "text_color": "accent",
+                        "font_size_h1": 48,
+                        "font_size_h1_mobile": 40
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>We're a small studio with big standards, set more or less by one very particular rescue cat named Mochi. If you care about conscious materials, timeless design and the difference a well-made collar makes, you'll fit right in.</p>",
+                        "text_color": "text",
+                        "font_size_p": 18,
+                        "font_size_p_mobile": 17
+                      }
+                    },
+                    "button": {
+                      "type": "blk_button-cat-1",
+                      "name": "See open roles",
+                      "settings": {
+                        "label": "See open roles",
+                        "link": "#roles",
+                        "width_unit": "px",
+                        "width_px": 195,
+                        "margin_top": 12,
+                        "margin_top_mobile": 8
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "text",
+                    "button"
+                  ]
+                },
+                "image": {
+                  "type": "blk_image",
+                  "name": "Hero image",
+                  "settings": {
+                    "image": "shopify://shop_images/careers-hero.png",
+                    "image_mobile": "shopify://shop_images/careers-hero.png",
+                    "alt": "Hands hand-stitching a fabric cat collar while a tabby cat watches",
+                    "object_fit": "cover",
+                    "object_position": "center",
+                    "prioritize": true,
+                    "width": "custom",
+                    "custom_width": "520px",
+                    "min_height": 560,
+                    "min_height_mobile": 300,
+                    "corner_radius": 4,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "desktop_share": "half"
+                  }
+                }
+              },
+              "block_order": [
+                "text_col",
+                "image"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
         }
       },
       "block_order": [
-        "heading",
-        "page-content"
+        "band"
       ],
+      "name": "Come make cozy things with us",
       "settings": {
-        "content_direction": "column",
-        "gap": 32,
-        "color_scheme": "",
-        "padding-block-start": 40,
-        "padding-block-end": 80
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "careers-values": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Values",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 88,
+            "padding_bottom": 88,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 48,
+                "gap_mobile": 32,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 12,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>What we care about</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Curated. Conscious. Timeless.</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 40,
+                        "font_size_h2_mobile": 32
+                      }
+                    },
+                    "line": {
+                      "type": "blk_divider",
+                      "name": "Accent line",
+                      "settings": {
+                        "width": "40px",
+                        "thickness": 2,
+                        "line_color": "accent"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "line"
+                  ]
+                },
+                "cards": {
+                  "type": "blk_flex-row",
+                  "name": "Cards",
+                  "settings": {
+                    "gap": 32,
+                    "gap_mobile": 16,
+                    "vertical_alignment": "stretch",
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%"
+                  },
+                  "blocks": {
+                    "curated": {
+                      "type": "blk_flex-col",
+                      "name": "Curated",
+                      "settings": {
+                        "width": "fill",
+                        "gap": 12,
+                        "gap_mobile": 10,
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "inherit_color_scheme": false,
+                        "color_scheme": "scheme-2",
+                        "corner_radius": 4,
+                        "padding_top": 36,
+                        "padding_bottom": 36,
+                        "padding_left": 36,
+                        "padding_right": 36,
+                        "padding_top_mobile": 24,
+                        "padding_bottom_mobile": 24,
+                        "padding_left_mobile": 24,
+                        "padding_right_mobile": 24,
+                        "vertical_alignment": "top",
+                        "horizontal_alignment": "left"
+                      },
+                      "blocks": {
+                        "number": {
+                          "type": "blk_richtext",
+                          "name": "Number",
+                          "settings": {
+                            "richtext": "<p>01</p>",
+                            "p_style": "eyebrow",
+                            "text_color": "accent",
+                            "font_size_p": 14,
+                            "font_size_p_mobile": 14
+                          }
+                        },
+                        "title": {
+                          "type": "blk_richtext",
+                          "name": "Title",
+                          "settings": {
+                            "richtext": "<h3>Curated</h3>",
+                            "text_color": "heading",
+                            "font_size_h3": 24,
+                            "font_size_h3_mobile": 22
+                          }
+                        },
+                        "text": {
+                          "type": "blk_richtext",
+                          "name": "Text",
+                          "settings": {
+                            "richtext": "<p>We edit ruthlessly. Everything a cat needs, nothing they don't, and every piece has to earn its spot.</p>",
+                            "text_color": "text",
+                            "font_size_p": 17,
+                            "font_size_p_mobile": 17
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "number",
+                        "title",
+                        "text"
+                      ]
+                    },
+                    "conscious": {
+                      "type": "blk_flex-col",
+                      "name": "Conscious",
+                      "settings": {
+                        "width": "fill",
+                        "gap": 12,
+                        "gap_mobile": 10,
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "inherit_color_scheme": false,
+                        "color_scheme": "scheme-2",
+                        "corner_radius": 4,
+                        "padding_top": 36,
+                        "padding_bottom": 36,
+                        "padding_left": 36,
+                        "padding_right": 36,
+                        "padding_top_mobile": 24,
+                        "padding_bottom_mobile": 24,
+                        "padding_left_mobile": 24,
+                        "padding_right_mobile": 24,
+                        "vertical_alignment": "top",
+                        "horizontal_alignment": "left"
+                      },
+                      "blocks": {
+                        "number": {
+                          "type": "blk_richtext",
+                          "name": "Number",
+                          "settings": {
+                            "richtext": "<p>02</p>",
+                            "p_style": "eyebrow",
+                            "text_color": "accent",
+                            "font_size_p": 14,
+                            "font_size_p_mobile": 14
+                          }
+                        },
+                        "title": {
+                          "type": "blk_richtext",
+                          "name": "Title",
+                          "settings": {
+                            "richtext": "<h3>Conscious</h3>",
+                            "text_color": "heading",
+                            "font_size_h3": 24,
+                            "font_size_h3_mobile": 22
+                          }
+                        },
+                        "text": {
+                          "type": "blk_richtext",
+                          "name": "Text",
+                          "settings": {
+                            "richtext": "<p>Considered materials and careful sourcing, so what we make is kind to cats, to homes and to the planet.</p>",
+                            "text_color": "text",
+                            "font_size_p": 17,
+                            "font_size_p_mobile": 17
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "number",
+                        "title",
+                        "text"
+                      ]
+                    },
+                    "timeless": {
+                      "type": "blk_flex-col",
+                      "name": "Timeless",
+                      "settings": {
+                        "width": "fill",
+                        "gap": 12,
+                        "gap_mobile": 10,
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "inherit_color_scheme": false,
+                        "color_scheme": "scheme-2",
+                        "corner_radius": 4,
+                        "padding_top": 36,
+                        "padding_bottom": 36,
+                        "padding_left": 36,
+                        "padding_right": 36,
+                        "padding_top_mobile": 24,
+                        "padding_bottom_mobile": 24,
+                        "padding_left_mobile": 24,
+                        "padding_right_mobile": 24,
+                        "vertical_alignment": "top",
+                        "horizontal_alignment": "left"
+                      },
+                      "blocks": {
+                        "number": {
+                          "type": "blk_richtext",
+                          "name": "Number",
+                          "settings": {
+                            "richtext": "<p>03</p>",
+                            "p_style": "eyebrow",
+                            "text_color": "accent",
+                            "font_size_p": 14,
+                            "font_size_p_mobile": 14
+                          }
+                        },
+                        "title": {
+                          "type": "blk_richtext",
+                          "name": "Title",
+                          "settings": {
+                            "richtext": "<h3>Timeless</h3>",
+                            "text_color": "heading",
+                            "font_size_h3": 24,
+                            "font_size_h3_mobile": 22
+                          }
+                        },
+                        "text": {
+                          "type": "blk_richtext",
+                          "name": "Text",
+                          "settings": {
+                            "richtext": "<p>Design that outlasts the season: quiet colours, honest craft and details that hold up to daily nap rotations.</p>",
+                            "text_color": "text",
+                            "font_size_p": 17,
+                            "font_size_p_mobile": 17
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "number",
+                        "title",
+                        "text"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "curated",
+                    "conscious",
+                    "timeless"
+                  ]
+                }
+              },
+              "block_order": [
+                "head",
+                "cards"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Values",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "careers-team": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Life at the studio",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 96,
+            "padding_bottom": 96,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-3",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 80,
+                "gap_mobile": 32,
+                "vertical_alignment": "middle",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "image": {
+                  "type": "blk_image",
+                  "name": "Studio",
+                  "settings": {
+                    "image": "shopify://shop_images/careers-studio.png",
+                    "image_mobile": "shopify://shop_images/careers-studio.png",
+                    "alt": "The studio: a wooden worktable with a sewing machine beneath shelves of folded fabric",
+                    "object_fit": "cover",
+                    "width": "custom",
+                    "custom_width": "560px",
+                    "min_height": 480,
+                    "min_height_mobile": 300,
+                    "corner_radius": 4,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "desktop_share": "half"
+                  }
+                },
+                "text": {
+                  "type": "blk_flex-col",
+                  "name": "Text",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 20,
+                    "gap_mobile": 14,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Life at the studio</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Small team, real hands-on craft</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 40,
+                        "font_size_h2_mobile": 32
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>We sew, test and fuss over the details together, with feline supervision.</p>",
+                        "text_color": "text",
+                        "font_size_p": 18,
+                        "font_size_p_mobile": 17
+                      }
+                    },
+                    "list": {
+                      "type": "blk_icon-list",
+                      "name": "Perks",
+                      "settings": {
+                        "icon_size": 22,
+                        "marker_gap": 12,
+                        "gap": 14,
+                        "gap_mobile": 12,
+                        "text_size": 17,
+                        "text_color": "heading",
+                        "margin_top": 8,
+                        "margin_top_mobile": 4
+                      },
+                      "blocks": {
+                        "a": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Hands-on with fabrics, samples and prototypes</p>",
+                            "icon": "check"
+                          }
+                        },
+                        "b": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Room to own an idea from sketch to shelf</p>",
+                            "icon": "check"
+                          }
+                        },
+                        "c": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Cat cameos on every video call (they insist)</p>",
+                            "icon": "check"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "a",
+                        "b",
+                        "c"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "text",
+                    "list"
+                  ]
+                }
+              },
+              "block_order": [
+                "image",
+                "text"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Life at the studio",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "careers-roles": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Open roles",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 88,
+            "padding_bottom": 88,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "anchor_id": "roles",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 40,
+                "gap_mobile": 32,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 12,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Join us</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Open roles</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 40,
+                        "font_size_h2_mobile": 32
+                      }
+                    },
+                    "line": {
+                      "type": "blk_divider",
+                      "name": "Accent line",
+                      "settings": {
+                        "width": "40px",
+                        "thickness": 2,
+                        "line_color": "accent"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "line"
+                  ]
+                },
+                "roles": {
+                  "type": "blk_metaobject-list",
+                  "name": "Open roles",
+                  "settings": {
+                    "metaobject_type": "job_opening",
+                    "layout": "rows",
+                    "title_field": "title",
+                    "meta_fields": "team, location, schedule",
+                    "sort_field": "position",
+                    "link_field": "apply_url",
+                    "fallback_link": "/pages/contact-us",
+                    "link_label": "Apply",
+                    "title_size": 24,
+                    "heading_level": "h3",
+                    "limit": 20
+                  },
+                  "blocks": {
+                    "none": {
+                      "type": "blk_richtext",
+                      "name": "No roles",
+                      "settings": {
+                        "richtext": "<p>No open roles right now. Leave your email below and we'll write when one opens.</p>",
+                        "text_color": "text",
+                        "font_size_p": 17,
+                        "font_size_p_mobile": 17
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "none"
+                  ]
+                },
+                "intro": {
+                  "type": "blk_form",
+                  "name": "Introduce yourself",
+                  "settings": {
+                    "form_name": "Careers: introduce yourself",
+                    "success_message": "<p>Thank you. We'll keep your note on file.</p>",
+                    "inherit_color_scheme": false,
+                    "color_scheme": "scheme-3",
+                    "corner_radius": 4,
+                    "padding_top": 40,
+                    "padding_bottom": 40,
+                    "padding_left": 40,
+                    "padding_right": 40,
+                    "padding_top_mobile": 24,
+                    "padding_bottom_mobile": 24,
+                    "padding_left_mobile": 24,
+                    "padding_right_mobile": 24
+                  },
+                  "blocks": {
+                    "row": {
+                      "type": "blk_flex-row",
+                      "name": "Introduce yourself",
+                      "settings": {
+                        "gap": 40,
+                        "gap_mobile": 20,
+                        "vertical_alignment": "middle",
+                        "width": "custom",
+                        "custom_width": "100%",
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%"
+                      },
+                      "blocks": {
+                        "text": {
+                          "type": "blk_flex-col",
+                          "name": "Text",
+                          "settings": {
+                            "width": "fill",
+                            "gap": 8,
+                            "gap_mobile": 8,
+                            "width_mobile": "custom",
+                            "custom_width_mobile": "100%",
+                            "vertical_alignment": "top",
+                            "horizontal_alignment": "left"
+                          },
+                          "blocks": {
+                            "title": {
+                              "type": "blk_richtext",
+                              "name": "Title",
+                              "settings": {
+                                "richtext": "<h3>Don't see your role?</h3>",
+                                "text_color": "heading",
+                                "font_size_h3": 24,
+                                "font_size_h3_mobile": 22
+                              }
+                            },
+                            "text": {
+                              "type": "blk_richtext",
+                              "name": "Text",
+                              "settings": {
+                                "richtext": "<p>Tell us who you are and what you'd make. We'll keep your note on file for when the right opening comes up.</p>",
+                                "text_color": "text",
+                                "font_size_p": 16,
+                                "font_size_p_mobile": 16
+                              }
+                            }
+                          },
+                          "block_order": [
+                            "title",
+                            "text"
+                          ]
+                        },
+                        "fields": {
+                          "type": "blk_flex-row",
+                          "name": "Fields",
+                          "settings": {
+                            "width": "fill",
+                            "gap": 16,
+                            "gap_mobile": 16,
+                            "vertical_alignment": "middle",
+                            "width_mobile": "custom",
+                            "custom_width_mobile": "100%"
+                          },
+                          "blocks": {
+                            "email": {
+                              "type": "blk_form-field",
+                              "name": "Email",
+                              "settings": {
+                                "field_type": "email",
+                                "label": "Your email",
+                                "hide_label": true,
+                                "placeholder": "Your email",
+                                "required": true
+                              }
+                            },
+                            "submit": {
+                              "type": "blk_form-submit",
+                              "name": "Submit",
+                              "settings": {
+                                "label": "Introduce yourself",
+                                "width_px": 235
+                              }
+                            }
+                          },
+                          "block_order": [
+                            "email",
+                            "submit"
+                          ]
+                        }
+                      },
+                      "block_order": [
+                        "text",
+                        "fields"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "row"
+                  ]
+                }
+              },
+              "block_order": [
+                "head",
+                "roles",
+                "intro"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Open roles",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
       }
     }
   },
   "order": [
-    "main"
+    "careers-hero",
+    "careers-values",
+    "careers-team",
+    "careers-roles"
   ]
 }

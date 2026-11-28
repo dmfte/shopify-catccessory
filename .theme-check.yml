@@ -1,0 +1,13 @@
+# Runs locally with `shopify theme check` and in .github/workflows/theme-check.yml.
+extends: theme-check:recommended
+
+ignore:
+  - .helpers/**
+  - .temp/**
+  - temp/**
+  - .claude/**
+
+# Only English is maintained for the blk.* strings; every other locale falls back to it.
+# See .docs/BLOCKS/CONVENTIONS.md, "Text and locales".
+MatchingTranslations:
+  enabled: false

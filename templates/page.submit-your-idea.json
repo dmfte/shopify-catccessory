@@ -8,55 +8,807 @@
  * ------------------------------------------------------------
  */{
   "sections": {
-    "main": {
-      "type": "main-page",
+    "idea-hero": {
+      "type": "theme_blocks",
       "blocks": {
-        "heading": {
-          "type": "text",
-          "name": "Title",
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Got an idea for a cat accessory?",
           "settings": {
-            "text": "<h1>{{ closest.page.title }}</h1>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-primary--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-3",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
           },
-          "blocks": {}
-        },
-        "page-content": {
-          "type": "page-content",
-          "settings": {},
-          "blocks": {}
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 80,
+                "gap_mobile": 24,
+                "vertical_alignment": "middle",
+                "horizontal_alignment": "space_between",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text_col": {
+                  "type": "blk_flex-col",
+                  "name": "Text side",
+                  "settings": {
+                    "width": "fill",
+                    "max_width": "520px",
+                    "max_width_mobile": "100%",
+                    "gap": 20,
+                    "gap_mobile": 16,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Submit your idea</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h1>Got an idea for a cat accessory?</h1>",
+                        "text_color": "accent",
+                        "font_size_h1": 48,
+                        "font_size_h1_mobile": 40
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>The best things we make started as somebody's what if. Sketches, scribbles and half-formed notions are all welcome.</p>",
+                        "text_color": "text",
+                        "font_size_p": 18,
+                        "font_size_p_mobile": 17
+                      }
+                    },
+                    "button": {
+                      "type": "blk_button-cat-1",
+                      "name": "Share your idea",
+                      "settings": {
+                        "label": "Share your idea",
+                        "link": "#idea-form",
+                        "width_unit": "px",
+                        "width_px": 195,
+                        "margin_top": 12,
+                        "margin_top_mobile": 8
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "text",
+                    "button"
+                  ]
+                },
+                "image": {
+                  "type": "blk_image",
+                  "name": "Hero image",
+                  "settings": {
+                    "image": "shopify://shop_images/submit-idea-hero.png",
+                    "image_mobile": "shopify://shop_images/submit-idea-hero.png",
+                    "alt": "A handmade floral cat collar with a brass buckle and bell, surrounded by fabric scraps, pins and thread",
+                    "object_fit": "cover",
+                    "object_position": "center",
+                    "prioritize": true,
+                    "width": "custom",
+                    "custom_width": "560px",
+                    "min_height": 440,
+                    "min_height_mobile": 300,
+                    "corner_radius": 4,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "desktop_share": "half"
+                  }
+                }
+              },
+              "block_order": [
+                "text_col",
+                "image"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
         }
       },
       "block_order": [
-        "heading",
-        "page-content"
+        "band"
       ],
+      "name": "Got an idea for a cat accessory?",
       "settings": {
-        "content_direction": "column",
-        "gap": 32,
-        "color_scheme": "",
-        "padding-block-start": 40,
-        "padding-block-end": 80
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "idea-steps": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "How it works",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 88,
+            "padding_bottom": 88,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 56,
+                "gap_mobile": 32,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 12,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>How it works</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>From a what if to a real thing</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 40,
+                        "font_size_h2_mobile": 32
+                      }
+                    },
+                    "line": {
+                      "type": "blk_divider",
+                      "name": "Accent line",
+                      "settings": {
+                        "width": "40px",
+                        "thickness": 2,
+                        "line_color": "accent"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "line"
+                  ]
+                },
+                "steps": {
+                  "type": "blk_icon-list",
+                  "name": "Steps",
+                  "settings": {
+                    "marker": "number-filled",
+                    "item_layout": "above",
+                    "marker_size": 48,
+                    "marker_gap": 20,
+                    "columns": 3,
+                    "gap": 48,
+                    "gap_mobile": 32,
+                    "text_size": 17,
+                    "title_size": 24
+                  },
+                  "blocks": {
+                    "one": {
+                      "type": "blk_icon-list-item",
+                      "name": "Tell us the idea",
+                      "settings": {
+                        "icon": "none",
+                        "title": "Tell us the idea",
+                        "heading_level": "h3",
+                        "richtext": "<p>Describe it in a few lines, and link to a sketch or a photo if you have one.</p>"
+                      }
+                    },
+                    "two": {
+                      "type": "blk_icon-list-item",
+                      "name": "We take a good look",
+                      "settings": {
+                        "icon": "none",
+                        "title": "We take a good look",
+                        "heading_level": "h3",
+                        "richtext": "<p>The studio team looks over what comes in, and the promising ones get a proper test run, cat critics included.</p>"
+                      }
+                    },
+                    "three": {
+                      "type": "blk_icon-list-item",
+                      "name": "The best ones get made",
+                      "settings": {
+                        "icon": "none",
+                        "title": "The best ones get made",
+                        "heading_level": "h3",
+                        "richtext": "<p>If your idea makes the cut, we'll be in touch about what happens next.</p>"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "one",
+                    "two",
+                    "three"
+                  ]
+                }
+              },
+              "block_order": [
+                "head",
+                "steps"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "How it works",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "idea-form": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Tell us everything",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 96,
+            "padding_bottom": 96,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-2",
+            "anchor_id": "idea-form",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 80,
+                "gap_mobile": 32,
+                "vertical_alignment": "top",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "intro": {
+                  "type": "blk_flex-col",
+                  "name": "Intro",
+                  "settings": {
+                    "custom_width": "400px",
+                    "gap": 16,
+                    "gap_mobile": 14,
+                    "width": "custom",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Your idea</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Tell us everything</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 40,
+                        "font_size_h2_mobile": 32
+                      }
+                    },
+                    "line": {
+                      "type": "blk_divider",
+                      "name": "Accent line",
+                      "settings": {
+                        "width": "40px",
+                        "thickness": 2,
+                        "line_color": "accent"
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>The more detail, the better. A few prompts to get you started:</p>",
+                        "text_color": "text",
+                        "font_size_p": 17,
+                        "font_size_p_mobile": 17
+                      }
+                    },
+                    "prompts": {
+                      "type": "blk_icon-list",
+                      "name": "Prompts",
+                      "settings": {
+                        "marker": "number-outline",
+                        "marker_size": 28,
+                        "marker_gap": 14,
+                        "gap": 16,
+                        "gap_mobile": 14,
+                        "text_size": 16,
+                        "text_color": "heading"
+                      },
+                      "blocks": {
+                        "who": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Who is it for? Tell us about your cat's personality.</p>",
+                            "icon": "none"
+                          }
+                        },
+                        "problem": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>What problem would it solve, or what joy would it add?</p>",
+                            "icon": "none"
+                          }
+                        },
+                        "materials": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Any materials, colours or shapes you have in mind?</p>",
+                            "icon": "none"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "who",
+                        "problem",
+                        "materials"
+                      ]
+                    },
+                    "photo": {
+                      "type": "blk_image",
+                      "name": "Photo",
+                      "settings": {
+                        "image": "shopify://shop_images/submit-idea-cats.png",
+                        "image_mobile": "shopify://shop_images/submit-idea-cats.png",
+                        "alt": "Four cats at home wearing handmade collars and bandanas",
+                        "object_fit": "cover",
+                        "corner_radius": 4,
+                        "width": "custom",
+                        "custom_width": "100%",
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "desktop_share": "third",
+                        "show_mobile": false,
+                        "margin_top": 24
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "line",
+                    "text",
+                    "prompts",
+                    "photo"
+                  ]
+                },
+                "form_col": {
+                  "type": "blk_flex-col",
+                  "name": "Form side",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 0,
+                    "gap_mobile": 32,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "form": {
+                      "type": "blk_form",
+                      "name": "Idea form",
+                      "settings": {
+                        "form_name": "Submit your idea",
+                        "success_message": "<p>Thank you for sharing your idea. If it makes the cut, we'll be in touch.</p>",
+                        "inherit_color_scheme": false,
+                        "color_scheme": "scheme-7",
+                        "border_style": "solid",
+                        "corner_radius": 4,
+                        "padding_top": 44,
+                        "padding_bottom": 44,
+                        "padding_left": 44,
+                        "padding_right": 44,
+                        "padding_top_mobile": 24,
+                        "padding_bottom_mobile": 24,
+                        "padding_left_mobile": 24,
+                        "padding_right_mobile": 24
+                      },
+                      "blocks": {
+                        "who": {
+                          "type": "blk_flex-row",
+                          "name": "Two fields",
+                          "settings": {
+                            "gap": 20,
+                            "gap_mobile": 24,
+                            "vertical_alignment": "top",
+                            "width": "custom",
+                            "custom_width": "100%",
+                            "width_mobile": "custom",
+                            "custom_width_mobile": "100%"
+                          },
+                          "blocks": {
+                            "a": {
+                              "type": "blk_form-field",
+                              "name": "Name",
+                              "settings": {
+                                "field_type": "text",
+                                "field_purpose": "name",
+                                "label": "Your name",
+                                "placeholder": "Your name",
+                                "required": true
+                              }
+                            },
+                            "b": {
+                              "type": "blk_form-field",
+                              "name": "Email",
+                              "settings": {
+                                "field_type": "email",
+                                "label": "Email",
+                                "placeholder": "you@example.com",
+                                "required": true
+                              }
+                            }
+                          },
+                          "block_order": [
+                            "a",
+                            "b"
+                          ]
+                        },
+                        "idea_name": {
+                          "type": "blk_form-field",
+                          "name": "Idea name",
+                          "settings": {
+                            "label": "Name your idea",
+                            "placeholder": "A short, catchy working title",
+                            "required": true
+                          }
+                        },
+                        "kind": {
+                          "type": "blk_form-field",
+                          "name": "Kind",
+                          "settings": {
+                            "field_type": "choices",
+                            "label": "What kind of thing is it?",
+                            "choices": "Collars, Beds & blankets, Toys, Scratchers, Something new"
+                          }
+                        },
+                        "details": {
+                          "type": "blk_form-field",
+                          "name": "Details",
+                          "settings": {
+                            "field_type": "textarea",
+                            "field_purpose": "body",
+                            "label": "Describe your idea",
+                            "placeholder": "What is it, who is it for, and what makes it special?",
+                            "rows": 6,
+                            "required": true
+                          }
+                        },
+                        "sketch": {
+                          "type": "blk_form-field",
+                          "name": "Sketch link",
+                          "settings": {
+                            "field_type": "url",
+                            "label": "Link to a sketch or photo (optional)",
+                            "placeholder": "https://",
+                            "help": "Paste a share link from Google Drive, Dropbox, Imgur or similar."
+                          }
+                        },
+                        "terms": {
+                          "type": "blk_form-field",
+                          "name": "Terms",
+                          "settings": {
+                            "field_type": "checkbox",
+                            "label": "I agree to the terms of service",
+                            "checkbox_label": "<p>I agree to the <a href=\"/policies/terms-of-service\">terms of service</a></p>",
+                            "required": true
+                          }
+                        },
+                        "submit": {
+                          "type": "blk_flex-row",
+                          "name": "Submit",
+                          "settings": {
+                            "gap": 24,
+                            "gap_mobile": 12,
+                            "vertical_alignment": "middle",
+                            "width": "custom",
+                            "custom_width": "100%",
+                            "width_mobile": "custom",
+                            "custom_width_mobile": "100%"
+                          },
+                          "blocks": {
+                            "button": {
+                              "type": "blk_form-submit",
+                              "name": "Submit",
+                              "settings": {
+                                "label": "Submit idea",
+                                "width_px": 195
+                              }
+                            },
+                            "note": {
+                              "type": "blk_richtext",
+                              "name": "Note",
+                              "settings": {
+                                "richtext": "<p>Thank you for sharing it with us.</p>",
+                                "text_color": "text",
+                                "font_size_p": 14,
+                                "font_size_p_mobile": 14,
+                                "full_width": false
+                              }
+                            }
+                          },
+                          "block_order": [
+                            "button",
+                            "note"
+                          ]
+                        }
+                      },
+                      "block_order": [
+                        "who",
+                        "idea_name",
+                        "kind",
+                        "details",
+                        "sketch",
+                        "terms",
+                        "submit"
+                      ]
+                    },
+                    "photo_mobile": {
+                      "type": "blk_image",
+                      "name": "Photo (mobile)",
+                      "settings": {
+                        "image": "shopify://shop_images/submit-idea-cats.png",
+                        "image_mobile": "shopify://shop_images/submit-idea-cats.png",
+                        "alt": "Four cats at home wearing handmade collars and bandanas",
+                        "object_fit": "cover",
+                        "corner_radius": 4,
+                        "width": "custom",
+                        "custom_width": "100%",
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "desktop_share": "third",
+                        "show_desktop": false
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "form",
+                    "photo_mobile"
+                  ]
+                }
+              },
+              "block_order": [
+                "intro",
+                "form_col"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Tell us everything",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "idea-talk": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Prefer to talk it through?",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-4",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 40,
+                "gap_mobile": 20,
+                "vertical_alignment": "middle",
+                "horizontal_alignment": "space_between",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text": {
+                  "type": "blk_flex-col",
+                  "name": "Text",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 8,
+                    "gap_mobile": 8,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Prefer to talk it through?</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 32,
+                        "font_size_h2_mobile": 26
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>Send us a note and we'll chat about it.</p>",
+                        "text_color": "text",
+                        "font_size_p": 17,
+                        "font_size_p_mobile": 17
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "text"
+                  ]
+                },
+                "button": {
+                  "type": "blk_button-cat-1",
+                  "name": "Contact us",
+                  "settings": {
+                    "label": "Contact us",
+                    "link": "/pages/contact-us",
+                    "width_unit": "px",
+                    "width_px": 165
+                  }
+                }
+              },
+              "block_order": [
+                "text",
+                "button"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Prefer to talk it through?",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
       }
     }
   },
   "order": [
-    "main"
+    "idea-hero",
+    "idea-steps",
+    "idea-form",
+    "idea-talk"
   ]
 }

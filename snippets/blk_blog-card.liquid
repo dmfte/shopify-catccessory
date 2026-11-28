@@ -1,11 +1,14 @@
 {%- doc -%}
   Renders an article card, shared by blk_blog-card (manual slides) and blk_blog-carousel
-  (auto-populated slides) so both sources render identical card markup.
+  (auto-populated slides) so both sources render identical card markup. Only the title is a link; it
+  stretches over the card, so screen readers hear a short link name. The image corner radius comes
+  from `--bcard-radius`, set by the calling block.
 
   @param {object} [article] - The article to render. Shows a design-mode placeholder when blank.
+  @param {string} [heading_level] - Title tag, 'h2'–'h6' or 'p', default 'h3'
+  @param {string} [type_preset] - Theme type preset class for the title, default 'h4'
   @param {boolean} [show_image] - Whether to render the article image
   @param {string} [image_height] - 'small' | 'medium' | 'large', default 'medium'
-  @param {number} [corner_radius] - Corner radius in px applied to the image
   @param {boolean} [show_date] - Whether to show the published date
   @param {boolean} [show_author] - Whether to show the author name
   @param {boolean} [show_excerpt] - Whether to show a truncated excerpt
@@ -18,19 +21,21 @@
 
 {%- liquid
   assign image_height = image_height | default: 'medium'
-  assign corner_radius = corner_radius | default: 0
+  assign heading_level = heading_level | default: 'h3'
+  if type_preset == blank or type_preset == 'default'
+    assign type_preset = 'h4'
+  endif
   assign excerpt_words = excerpt_words | default: 20
   assign excerpt_source = article.excerpt | default: article.content
   assign image_class = 'bcard-image bcard-image--' | append: image_height
-  assign image_style = 'border-radius: ' | append: corner_radius | append: 'px'
 -%}
 
 {% if article == blank %}
   {% if request.design_mode %}
-    <div class="bcard bcard--empty" {{ attributes }}>Select an article</div>
+    <div class="bcard blk-empty" {{ attributes }}>{{ 'blk.placeholders.select_article' | t }}</div>
   {% endif %}
 {% else %}
-  <a class="bcard" href="{{ article.url }}" {{ attributes }}>
+  <article class="bcard" {{ attributes }}>
     {% if show_image %}
       {% if article.image %}
         {{
@@ -39,19 +44,20 @@
           | image_tag:
             widths: '240, 480, 720, 960, 1200',
             sizes: 'auto, (min-width: 750px) 33vw, 100vw',
-            alt: article.title,
+            alt: '',
             loading: 'lazy',
-            class: image_class,
-            style: image_style
+            class: image_class
         }}
       {% elsif request.design_mode %}
-        <div class="bcard-image-placeholder bcard-image--{{ image_height }}" style="{{ image_style }}">
-          Article image
+        <div class="bcard-image-placeholder bcard-image--{{ image_height }}">
+          {{ 'blk.placeholders.article_image' | t }}
         </div>
       {% endif %}
     {% endif %}
     <div class="bcard-content">
-      <h4 class="bcard-title">{{ article.title }}</h4>
+      <{{ heading_level }} class="bcard-title {{ type_preset }}">
+        <a class="bcard-link" href="{{ article.url }}">{{ article.title | escape }}</a>
+      </{{ heading_level }}>
       {% if show_date or show_author %}
         <div class="bcard-meta">
           {% if show_date %}
@@ -69,11 +75,12 @@
         <p class="bcard-excerpt">{{ excerpt_source | strip_html | truncatewords: excerpt_words }}</p>
       {% endif %}
     </div>
-  </a>
+  </article>
 {% endif %}
 
 {% stylesheet %}
   .bcard {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -86,6 +93,26 @@
     & .bcard-title {
       margin: 0;
     }
+
+    & .bcard-link {
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: 2px solid var(--color-foreground);
+          outline-offset: -2px;
+        }
+      }
+    }
   }
 
   .bcard-image,
@@ -93,6 +120,7 @@
     display: block;
     width: 100%;
     object-fit: cover;
+    border-radius: var(--bcard-radius, 0);
   }
 
   .bcard-image--small {
@@ -107,19 +135,13 @@
     height: 320px;
   }
 
-  .bcard-image-placeholder,
-  .bcard--empty {
+  .bcard-image-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
     outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
     outline-offset: -2px;
-    color: rgb(var(--color-foreground-rgb) / 0.5);
-  }
-
-  .bcard--empty {
-    min-height: 150px;
-    width: 100%;
+    color: rgb(var(--color-foreground-rgb) / 0.7);
   }
 
   .bcard-content {

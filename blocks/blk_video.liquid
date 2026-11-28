@@ -1,0 +1,474 @@
+{% doc %}
+  Shopify-hosted or YouTube/Vimeo video. Hosted videos take a captions file (.vtt) and a transcript.
+  Autoplay is muted, loops, never runs for visitors who prefer reduced motion, and always has a pause button.
+{% enddoc %}
+
+{% liquid
+  assign video = block.settings.video
+  assign video_url = block.settings.video_url
+  assign title = block.settings.title | strip
+  if title == blank
+    assign title = video.alt
+  endif
+  assign autoplay = block.settings.autoplay
+  assign poster = block.settings.poster | default: video.preview_image
+
+  case block.settings.ratio
+    when 'portrait'
+      assign ratio = '9 / 16'
+    when 'square'
+      assign ratio = '1 / 1'
+    when 'classic'
+      assign ratio = '4 / 3'
+    else
+      assign ratio = '16 / 9'
+  endcase
+%}
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+  #shopify-block-{{ block.id }} {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    --video-ratio: {{ ratio }};
+    --video-radius: {{ block.settings.corner_radius }}px;
+  }
+{% endstyle %}
+{% if video != blank %}
+  <div class="blk-video" {{ block.shopify_attributes }}>
+    <div class="blk-video__frame">
+      <video
+        class="blk-video__media blk-focus"
+        {% if title != blank %}
+          aria-label="{{ title | escape }}"
+        {% endif %}
+        {% if poster != blank %}
+          poster="{{ poster | image_url: width: 1600 }}"
+        {% endif %}
+        {% if autoplay %}
+          muted loop data-blk-autoplay
+        {% else %}
+          controls
+        {% endif %}
+        playsinline
+        preload="none"
+      >
+        {% for source in video.sources %}
+          <source src="{{ source.url }}" type="{{ source.mime_type }}">
+        {% endfor %}
+        {% if block.settings.captions_url != blank %}
+          <track
+            kind="captions"
+            src="{{ block.settings.captions_url }}"
+            srclang="{{ request.locale.iso_code }}"
+            label="{{ 'blk.video.captions' | t | escape }}"
+            default
+          >
+        {% endif %}
+      </video>
+      {% if autoplay %}
+        <button
+          type="button"
+          class="blk-video__toggle blk-focus"
+          data-play="{{ 'accessibility.play_video' | t | escape }}"
+          data-pause="{{ 'accessibility.pause_video' | t | escape }}"
+          aria-label="{{ 'accessibility.play_video' | t | escape }}"
+        >
+          {% render 'blk_icon', icon: 'play' %}
+          {% render 'blk_icon', icon: 'pause' %}
+        </button>
+      {% endif %}
+    </div>
+    {% if block.settings.transcript != blank %}
+      <details class="blk-video__transcript">
+        <summary class="blk-focus">{{ 'blk.video.transcript' | t }}</summary>
+        {{ block.settings.transcript }}
+      </details>
+    {% endif %}
+  </div>
+{% elsif video_url != blank %}
+  <div class="blk-video" {{ block.shopify_attributes }}>
+    <div class="blk-video__frame">
+      {% liquid
+        assign iframe_title = title
+        if iframe_title == blank
+          assign iframe_title = 'blk.video.external' | t
+        endif
+      %}
+      {% if video_url.type == 'youtube' %}
+        <iframe
+          class="blk-video__media"
+          src="https://www.youtube-nocookie.com/embed/{{ video_url.id }}?rel=0&cc_load_policy=1"
+          title="{{ iframe_title | escape }}"
+          loading="lazy"
+          allow="fullscreen; encrypted-media; picture-in-picture"
+        ></iframe>
+      {% else %}
+        <iframe
+          class="blk-video__media"
+          src="https://player.vimeo.com/video/{{ video_url.id }}?dnt=1"
+          title="{{ iframe_title | escape }}"
+          loading="lazy"
+          allow="fullscreen; encrypted-media; picture-in-picture"
+        ></iframe>
+      {% endif %}
+    </div>
+    {% if block.settings.transcript != blank %}
+      <details class="blk-video__transcript">
+        <summary class="blk-focus">{{ 'blk.video.transcript' | t }}</summary>
+        {{ block.settings.transcript }}
+      </details>
+    {% endif %}
+  </div>
+{% elsif request.design_mode %}
+  <div class="blk-empty" {{ block.shopify_attributes }}>{{ 'blk.placeholders.select_video' | t }}</div>
+{% endif %}
+
+{% stylesheet %}
+  .blk-video {
+    & .blk-video__frame {
+      position: relative;
+      aspect-ratio: var(--video-ratio, 16 / 9);
+    }
+
+    & .blk-video__media {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: var(--video-radius, 0);
+      object-fit: cover;
+      background-color: rgb(var(--color-foreground-rgb) / 0.08);
+    }
+
+    & .blk-video__toggle {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: var(--color-primary-button-text);
+      background-color: var(--color-primary-button-background);
+      cursor: pointer;
+
+      & .blk-icon:last-child,
+      &[data-playing] .blk-icon:first-child {
+        display: none;
+      }
+
+      &[data-playing] .blk-icon:last-child {
+        display: block;
+      }
+    }
+
+    & .blk-video__transcript {
+      margin-top: 12px;
+
+      & summary {
+        min-height: 24px;
+        cursor: pointer;
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function sync(video) {
+      var button = video.parentElement.querySelector('.blk-video__toggle');
+      if (!button) return;
+      button.toggleAttribute('data-playing', !video.paused);
+      button.setAttribute('aria-label', video.paused ? button.dataset.play : button.dataset.pause);
+    }
+
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('.blk-video__toggle');
+      if (!button) return;
+      var video = button.parentElement.querySelector('video');
+      if (video.paused) video.play();
+      else video.pause();
+    });
+
+    function init(scope) {
+      scope.querySelectorAll('[data-blk-autoplay]').forEach(function (video) {
+        video.addEventListener('play', function () {
+          sync(video);
+        });
+        video.addEventListener('pause', function () {
+          sync(video);
+        });
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        new IntersectionObserver(function (entries, observer) {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          video.play().catch(function () {});
+        }).observe(video);
+      });
+    }
+    init(document);
+    document.addEventListener('shopify:section:load', function (event) {
+      init(event.target);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blk.names.video",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:blk.settings.video"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "t:blk.settings.video_link",
+      "accept": [
+        "youtube",
+        "vimeo"
+      ],
+      "info": "t:blk.info.used_when_no_video_is_selected"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:blk.settings.title",
+      "info": "t:blk.info.read_by_screen_readers_only_say_what_the_vid"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "t:blk.settings.cover_image"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.accessibility"
+    },
+    {
+      "type": "url",
+      "id": "captions_url",
+      "label": "t:blk.settings.captions_file",
+      "info": "t:blk.info.link_to_a_vtt_file_uploaded_to_files_needed"
+    },
+    {
+      "type": "richtext",
+      "id": "transcript",
+      "label": "t:blk.settings.transcript",
+      "info": "t:blk.info.shown_in_a_closed_row_below_the_video"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.playback"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:blk.settings.play_automatically",
+      "default": false,
+      "info": "t:blk.info.muted_and_looped_with_a_pause_button_never_p"
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "t:blk.settings.shape",
+      "options": [
+        { "value": "wide", "label": "t:blk.options.wide_16_9" },
+        { "value": "classic", "label": "t:blk.options.classic_4_3" },
+        { "value": "square", "label": "t:blk.options.square_1_1" },
+        { "value": "portrait", "label": "t:blk.options.portrait_9_16" }
+      ],
+      "default": "wide"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.video",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

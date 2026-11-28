@@ -1,59 +1,222 @@
+{% doc %}
+  Cat-shaped text field, the standalone form of blk_form-field's cat style. Inside blk_form it is
+  submitted like any other field. Markup and styles come from `snippets/blk_field.liquid`.
+{% enddoc %}
+
+{% liquid
+  assign label = block.settings.label | strip
+  if label == blank
+    assign label = 'blk.cat_input.label' | t
+  endif
+  assign key = label | remove: '[' | remove: ']'
+  assign autocomplete = 'off'
+  if block.settings.input_type == 'email'
+    assign key = 'email'
+    assign autocomplete = 'email'
+  endif
+  assign field_id = 'cat-input-' | append: block.id
+  assign name = 'contact[' | append: key | append: ']'
+  assign hide_label = true
+  if block.settings.show_label
+    assign hide_label = false
+  endif
+%}
 {% style %}
-  .cat-input-1 {
-    position: relative;
-    display: flex;
-    padding-left: 35px;
+  {% render 'blk-box-styles', id: block.id, settings: block.settings, paint: false %}
 
-    & span {
-      position: absolute;
-      inset: 0;
-      background-color: var(--color-primary-button-background);
-      min-height: 250px;
-      clip-path: shape(
-        from 25px 13px,
-        curve to 18px 5px with 24px 8px / 24px 6px,
-        line to 18px 5px,
-        line to 16px 2px,
-        line to 14px 6px,
-        curve to 9px 17px with 9px 8px / 10px 11px,
-        curve to 4px 37px with 6px 22px / 2px 24px,
-        curve to 11px 49px with 1px 39px / 2px 49px,
-        hline to 23px,
-        curve to 26px 34px with 30px 49px / 33px 35px,
-        curve to 22px 21px with 26px 29px / 25px 25px,
-        curve to 27px 14px with 26px 19px / 27px 17px,
-        line to 25px 13px,
-        move to 22px 6px,
-        line to 21px 3px,
-        line to 18px 5px,
-        move to 16px 46px,
-        curve to 28px 52px with 18px 50px / 21px 52px,
-        hline by calc(100% - 30px),
-        arc by 0px -4px of 1px ccw small,
-        hline by calc(-1 * (100% - 30px)),
-        curve by -8px -6px with -6px 0px / -8px -2px
-      );
-    }
-
-    & input {
-      width: 100%;
-      margin-top: 14px;
-      border: none;
-    }
+  #shopify-block-{{ block.id }} {
+    width: 100%;
   }
 {% endstyle %}
-
-<div class="cat-input-1">
-  <span></span>
-  <input type="text" value="Your text here">
-</div>
+{% render 'blk_field',
+  id: field_id,
+  name: name,
+  label: label,
+  type: block.settings.input_type,
+  style: 'cat',
+  hide_label: hide_label,
+  placeholder: block.settings.placeholder,
+  autocomplete: autocomplete,
+  attributes: block.shopify_attributes
+%}
 
 {% schema %}
 {
-  "name": "Cat Input 1",
+  "name": "t:blk.names.cat_input_1",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blk.settings.label",
+      "default": "t:blk.defaults.your_message",
+      "info": "t:blk.info.always_read_by_screen_readers_even_when_hidd"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "t:blk.settings.show_label",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "t:blk.settings.placeholder",
+      "default": "t:blk.defaults.your_text_here",
+      "info": "t:blk.info.an_example_of_the_expected_text_it_does_not"
+    },
+    {
+      "type": "select",
+      "id": "input_type",
+      "label": "t:blk.settings.field_type",
+      "options": [
+        { "value": "text", "label": "t:blk.options.text" },
+        { "value": "email", "label": "t:blk.options.email" },
+        { "value": "search", "label": "t:blk.options.search" }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
   "presets": [
     {
-      "name": "Cat Input 1"
+      "name": "t:blk.names.cat_input_1",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

@@ -1,0 +1,389 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */{
+  "sections": {
+    "shipping-intro": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Shipping & returns",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 72,
+            "padding_bottom": 72,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 40,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-3",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 16,
+                    "gap_mobile": 14,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Help</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h1>Shipping & returns</h1>",
+                        "text_color": "accent",
+                        "font_size_h1": 48,
+                        "font_size_h1_mobile": 36
+                      }
+                    },
+                    "promises": {
+                      "type": "blk_icon-list",
+                      "name": "Promises",
+                      "settings": {
+                        "aria_label": "Our promises",
+                        "text_size": 17,
+                        "text_color": "heading",
+                        "gap": 10,
+                        "gap_mobile": 10
+                      },
+                      "blocks": {
+                        "a": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>Free US shipping on orders $35+</p>",
+                            "icon": "truck"
+                          }
+                        },
+                        "b": {
+                          "type": "blk_icon-list-item",
+                          "settings": {
+                            "richtext": "<p>30-day money-back guarantee on eligible returns</p>",
+                            "icon": "return"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "a",
+                        "b"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "promises"
+                  ]
+                }
+              },
+              "block_order": [
+                "head"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Shipping & returns",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "shipping-main": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Details",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 72,
+            "padding_bottom": 72,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 40,
+                "gap_mobile": 32,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "policies": {
+                  "type": "blk_accordion",
+                  "name": "Policies",
+                  "settings": {
+                    "title_size": 24,
+                    "title_size_mobile": 20,
+                    "row_padding": 20,
+                    "padding_right": 0
+                  },
+                  "blocks": {
+                    "shipping": {
+                      "type": "blk_accordion-item",
+                      "name": "Shipping",
+                      "settings": {
+                        "title": "Shipping",
+                        "heading_level": "h2",
+                        "richtext": "",
+                        "open_by_default": true
+                      },
+                      "blocks": {
+                        "policy": {
+                          "type": "blk_policy",
+                          "name": "Shipping",
+                          "settings": {
+                            "policy": "shipping"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "policy"
+                      ]
+                    },
+                    "returns": {
+                      "type": "blk_accordion-item",
+                      "name": "Returns and refunds",
+                      "settings": {
+                        "title": "Returns and refunds",
+                        "heading_level": "h2",
+                        "richtext": ""
+                      },
+                      "blocks": {
+                        "policy": {
+                          "type": "blk_policy",
+                          "name": "Returns and refunds",
+                          "settings": {
+                            "policy": "refund"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "policy"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "shipping",
+                    "returns"
+                  ]
+                },
+                "faq_link": {
+                  "type": "blk_button",
+                  "name": "FAQ link",
+                  "settings": {
+                    "label": "Read the FAQ",
+                    "link": "/pages/faq",
+                    "style": "link",
+                    "icon": "arrow-right"
+                  }
+                }
+              },
+              "block_order": [
+                "policies",
+                "faq_link"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Details",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "shipping-talk": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Need a hand?",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-4",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 40,
+                "gap_mobile": 20,
+                "vertical_alignment": "middle",
+                "horizontal_alignment": "space_between",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text": {
+                  "type": "blk_flex-col",
+                  "name": "Text",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 8,
+                    "gap_mobile": 8,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Need a hand?</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 32,
+                        "font_size_h2_mobile": 26
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>Tell us your order number and what's going on, and we'll sort it out.</p>",
+                        "text_color": "text",
+                        "font_size_p": 17,
+                        "font_size_p_mobile": 17
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "text"
+                  ]
+                },
+                "button": {
+                  "type": "blk_button-cat-1",
+                  "name": "Contact us",
+                  "settings": {
+                    "label": "Contact us",
+                    "link": "/pages/contact-us",
+                    "width_unit": "px",
+                    "width_px": 165
+                  }
+                }
+              },
+              "block_order": [
+                "text",
+                "button"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Need a hand?",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    }
+  },
+  "order": [
+    "shipping-intro",
+    "shipping-main",
+    "shipping-talk"
+  ]
+}

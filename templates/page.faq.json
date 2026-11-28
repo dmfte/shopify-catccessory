@@ -1,0 +1,494 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */{
+  "sections": {
+    "faq-intro": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "FAQ",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 72,
+            "padding_bottom": 72,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 40,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-3",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 16,
+                    "gap_mobile": 14,
+                    "max_width": "720px",
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Help</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h1>Frequently asked questions</h1>",
+                        "text_color": "accent",
+                        "font_size_h1": 48,
+                        "font_size_h1_mobile": 36
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>The short answers. If yours isn't here, send us a note.</p>",
+                        "text_color": "text",
+                        "font_size_p": 18,
+                        "font_size_p_mobile": 17
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "text"
+                  ]
+                }
+              },
+              "block_order": [
+                "head"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "FAQ",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "faq-list": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Questions",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 72,
+            "padding_bottom": 72,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 56,
+                "gap_mobile": 40,
+                "horizontal_alignment": "left",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top"
+              },
+              "blocks": {
+                "shipping": {
+                  "type": "blk_flex-col",
+                  "name": "Shipping",
+                  "settings": {
+                    "gap": 16,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left",
+                    "max_width": "800px"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Shipping</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 28,
+                        "font_size_h2_mobile": 24
+                      }
+                    },
+                    "list": {
+                      "type": "blk_accordion",
+                      "name": "Questions",
+                      "settings": {
+                        "title_size": 18,
+                        "title_size_mobile": 17,
+                        "row_padding": 16
+                      },
+                      "blocks": {
+                        "q1": {
+                          "type": "blk_accordion-item",
+                          "name": "Is shipping free?",
+                          "settings": {
+                            "title": "Is shipping free?",
+                            "heading_level": "h3",
+                            "richtext": "<p>Yes, on US orders of $35 or more.</p>",
+                            "open_by_default": true
+                          }
+                        },
+                        "q2": {
+                          "type": "blk_accordion-item",
+                          "name": "Where can I read the shipping terms?",
+                          "settings": {
+                            "title": "Where can I read the shipping terms?",
+                            "heading_level": "h3",
+                            "richtext": "<p>On the <a href=\"/pages/shipping-returns\">Shipping &amp; returns</a> page.</p>"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "q1",
+                        "q2"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "list"
+                  ]
+                },
+                "returns": {
+                  "type": "blk_flex-col",
+                  "name": "Returns",
+                  "settings": {
+                    "gap": 16,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left",
+                    "max_width": "800px"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Returns</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 28,
+                        "font_size_h2_mobile": 24
+                      }
+                    },
+                    "list": {
+                      "type": "blk_accordion",
+                      "name": "Questions",
+                      "settings": {
+                        "title_size": 18,
+                        "title_size_mobile": 17,
+                        "row_padding": 16
+                      },
+                      "blocks": {
+                        "q1": {
+                          "type": "blk_accordion-item",
+                          "name": "What if my cat doesn't like it?",
+                          "settings": {
+                            "title": "What if my cat doesn't like it?",
+                            "heading_level": "h3",
+                            "richtext": "<p>Unused items can come back within 30 days of delivery for a refund. Email us first so we can approve the return. The <a href=\"/pages/shipping-returns\">Shipping &amp; returns</a> page has the full terms.</p>"
+                          }
+                        },
+                        "q2": {
+                          "type": "blk_accordion-item",
+                          "name": "How do I start a return?",
+                          "settings": {
+                            "title": "How do I start a return?",
+                            "heading_level": "h3",
+                            "richtext": "<p>Email <a href=\"mailto:customersuccess@catccessory.com\">customersuccess@catccessory.com</a> with your order number, the items and the reason. Please wait for our reply before sending anything back.</p>"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "q1",
+                        "q2"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "list"
+                  ]
+                },
+                "products_and_ideas": {
+                  "type": "blk_flex-col",
+                  "name": "Products and ideas",
+                  "settings": {
+                    "gap": 16,
+                    "gap_mobile": 12,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left",
+                    "max_width": "800px"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Products and ideas</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 28,
+                        "font_size_h2_mobile": 24
+                      }
+                    },
+                    "list": {
+                      "type": "blk_accordion",
+                      "name": "Questions",
+                      "settings": {
+                        "title_size": 18,
+                        "title_size_mobile": 17,
+                        "row_padding": 16
+                      },
+                      "blocks": {
+                        "q1": {
+                          "type": "blk_accordion-item",
+                          "name": "Can you help me choose?",
+                          "settings": {
+                            "title": "Can you help me choose?",
+                            "heading_level": "h3",
+                            "richtext": "<p>Yes. <a href=\"/pages/contact-us\">Send us a message</a> with a little about your cat, and a real person will write back.</p>"
+                          }
+                        },
+                        "q2": {
+                          "type": "blk_accordion-item",
+                          "name": "Can I suggest a product?",
+                          "settings": {
+                            "title": "Can I suggest a product?",
+                            "heading_level": "h3",
+                            "richtext": "<p>Please do. <a href=\"/pages/submit-your-idea\">Submit your idea</a>: sketches, scribbles and half-formed notions are all welcome.</p>"
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "q1",
+                        "q2"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "list"
+                  ]
+                }
+              },
+              "block_order": [
+                "shipping",
+                "returns",
+                "products_and_ideas"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Questions",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "faq-talk": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Still curious?",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-4",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 40,
+                "gap_mobile": 20,
+                "vertical_alignment": "middle",
+                "horizontal_alignment": "space_between",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text": {
+                  "type": "blk_flex-col",
+                  "name": "Text",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 8,
+                    "gap_mobile": 8,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Still curious?</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 32,
+                        "font_size_h2_mobile": 26
+                      }
+                    },
+                    "text": {
+                      "type": "blk_richtext",
+                      "name": "Text",
+                      "settings": {
+                        "richtext": "<p>Ask away. A real person, usually with a cat somewhere nearby, will write back.</p>",
+                        "text_color": "text",
+                        "font_size_p": 17,
+                        "font_size_p_mobile": 17
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "text"
+                  ]
+                },
+                "button": {
+                  "type": "blk_button-cat-1",
+                  "name": "Contact us",
+                  "settings": {
+                    "label": "Contact us",
+                    "link": "/pages/contact-us",
+                    "width_unit": "px",
+                    "width_px": 165
+                  }
+                }
+              },
+              "block_order": [
+                "text",
+                "button"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Still curious?",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    }
+  },
+  "order": [
+    "faq-intro",
+    "faq-list",
+    "faq-talk"
+  ]
+}

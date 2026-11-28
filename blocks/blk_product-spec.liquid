@@ -1,0 +1,144 @@
+{% doc %}
+  One row of blk_product-specs: a label and a product (or variant) metafield, rendered by its type with
+  `snippets/blk_metafield-value.liquid`. `"tag": null`: the root is the `<div>` a description list allows.
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign label = block.settings.label | strip
+  assign parts = block.settings.metafield | strip | split: '.'
+  assign namespace = parts[0]
+  assign key = parts[1]
+  assign field = product.metafields[namespace][key]
+  if block.settings.source == 'variant'
+    assign variant = product.selected_or_first_available_variant
+    assign field = variant.metafields[namespace][key]
+  endif
+%}
+{%- capture value_html -%}
+  {%- if key != blank -%}{% render 'blk_metafield-value', field: field, alt: label %}{%- endif -%}
+{%- endcapture -%}
+{% if value_html != blank and label != blank %}
+  <div id="shopify-block-{{ block.id }}" class="shopify-block blk-spec" {{ block.shopify_attributes }}>
+    <dt class="blk-spec__label">
+      {%- render 'blk_icon', icon: block.settings.icon -%}
+      {{ label | escape }}
+    </dt>
+    <dd class="blk-spec__value">{{ value_html }}{{ block.settings.suffix | escape }}</dd>
+  </div>
+{% elsif request.design_mode %}
+  <div id="shopify-block-{{ block.id }}" class="shopify-block blk-spec" {{ block.shopify_attributes }}></div>
+{% endif %}
+
+{% stylesheet %}
+  .blk-spec {
+    &:empty {
+      display: none;
+    }
+
+    & .blk-spec__label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0;
+      font-weight: 600;
+      color: var(--color-foreground-heading);
+    }
+
+    & .blk-spec__value {
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+
+      & > p {
+        margin: 0;
+      }
+    }
+  }
+
+  .blk-specs--rows .blk-spec {
+    display: grid;
+    grid-template-columns: var(--specs-label-width, 35%) minmax(0, 1fr);
+    gap: 16px;
+
+    @media screen and (max-width: 479px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+
+  .blk-specs--dividers .blk-spec {
+    padding-bottom: var(--specs-gap, 12px);
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blk.names.product_spec",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blk.settings.label",
+      "default": "t:blk.defaults.label"
+    },
+    {
+      "type": "text",
+      "id": "metafield",
+      "label": "t:blk.settings.metafield",
+      "info": "t:blk.info.namespace_and_key_e_g_custom_material"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "t:blk.settings.source",
+      "options": [
+        { "value": "product", "label": "t:blk.options.product" },
+        { "value": "variant", "label": "t:blk.options.variant" }
+      ],
+      "default": "product"
+    },
+    {
+      "type": "text",
+      "id": "suffix",
+      "label": "t:blk.settings.text_after"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "t:blk.settings.icon",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "check", "label": "t:blk.options.check" },
+        { "value": "mail", "label": "t:blk.options.mail" },
+        { "value": "pin", "label": "t:blk.options.map_pin" },
+        { "value": "clock", "label": "t:blk.options.clock" },
+        { "value": "phone", "label": "t:blk.options.phone" },
+        { "value": "truck", "label": "t:blk.options.truck" },
+        { "value": "return", "label": "t:blk.options.return" },
+        { "value": "leaf", "label": "t:blk.options.leaf" },
+        { "value": "heart", "label": "t:blk.options.heart" },
+        { "value": "star", "label": "t:blk.options.star" },
+        { "value": "paw", "label": "t:blk.options.paw" },
+        { "value": "arrow-right", "label": "t:blk.options.arrow" },
+        { "value": "instagram", "label": "t:blk.options.instagram" },
+        { "value": "youtube", "label": "t:blk.options.youtube" },
+        { "value": "facebook", "label": "t:blk.options.facebook" }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.product_spec",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

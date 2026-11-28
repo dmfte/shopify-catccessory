@@ -1,0 +1,488 @@
+{% doc %}
+  Contact form. Fields and the submit button are child blocks, at any depth inside flex containers.
+  Child blocks cannot read the `form` object, so this block publishes server errors and kept values as
+  JSON and the script hands them to the fields by name. Invalid fields get a text message next to them
+  and focus moves to the first one; without JavaScript the browser's own validation applies.
+  Don't nest another form (blk_email-signup, add to cart) inside.
+{% enddoc %}
+
+{% assign form_id = 'ContactForm-' | append: block.id %}
+{% capture fields %}
+  {% content_for 'blocks' %}
+{% endcapture %}
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+  #shopify-block-{{ block.id }} {
+    box-sizing: border-box;
+    width: 100%;
+    --form-gap: {{ block.settings.gap }}px;
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-block-{{ block.id }} {
+      --form-gap: {{ block.settings.gap_mobile }}px;
+    }
+  }
+{% endstyle %}
+<div
+  class="blk-form"
+  data-error-required="{{ 'blk.form.error_required' | t | escape }}"
+  data-error-email="{{ 'blk.form.error_email' | t | escape }}"
+  data-error-url="{{ 'blk.form.error_url' | t | escape }}"
+  data-error-choice="{{ 'blk.form.error_choice' | t | escape }}"
+  {{ block.shopify_attributes }}
+>
+  {% form 'contact', id: form_id, class: 'blk-form__form' %}
+    <input type="hidden" name="contact[id]" value="{{ form_id }}">
+    {% if block.settings.form_name != blank %}
+      <input type="hidden" name="contact[Form]" value="{{ block.settings.form_name | escape }}">
+    {% endif %}
+    {% if form.posted_successfully? and form.id == form_id %}
+      <div class="blk-form__message" role="status" tabindex="-1" data-blk-form-focus>
+        {% render 'blk_icon', icon: 'check' %}
+        {% if block.settings.success_message != blank %}
+          <div>{{ block.settings.success_message }}</div>
+        {% else %}
+          <p>{{ 'blocks.contact_form.post_success' | t }}</p>
+        {% endif %}
+      </div>
+    {% else %}
+      {% if form.errors and form.id == form_id %}
+        <div class="blk-form__message" role="alert" tabindex="-1" data-blk-form-focus>
+          {% render 'blk_icon', icon: 'error' %}
+          <div>
+            <p>{{ 'blocks.contact_form.error_heading' | t }}</p>
+            <ul>
+              {% for field in form.errors %}
+                <li>
+                  {%- if field == 'form' -%}
+                    {{ form.errors.messages[field] }}
+                  {%- else -%}
+                    {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                  {%- endif -%}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <script type="application/json" data-blk-form-state>
+          {
+            "errors": {
+              {%- for field in form.errors -%}
+                {{ field | json }}: {{ form.errors.messages[field] | json }}{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            },
+            "values": {
+              "name": {{ form.name | json }},
+              "email": {{ form.email | json }},
+              "phone": {{ form.phone | json }},
+              "body": {{ form.body | json }}
+            }
+          }
+        </script>
+      {% endif %}
+      {{ fields }}
+    {% endif %}
+  {% endform %}
+</div>
+
+{% stylesheet %}
+  .blk-form__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--form-gap, 28px);
+    margin: 0;
+  }
+
+  .blk-form__message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.6);
+    border-radius: 4px;
+    color: var(--color-foreground);
+
+    & p {
+      margin: 0;
+    }
+
+    & ul {
+      margin: 4px 0 0;
+      padding-left: 1.2em;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function root(control) {
+      return control.closest('.blk-form, .blk-signup');
+    }
+
+    function errorElement(control) {
+      var field = control.closest('.blk-field');
+      return field && field.querySelector('.blk-field__error');
+    }
+
+    function show(control, message) {
+      var element = errorElement(control);
+      if (!element) return;
+      element.textContent = message;
+      control.setAttribute('aria-invalid', 'true');
+    }
+
+    function clear(control) {
+      var field = control.closest('.blk-field');
+      if (!field) return;
+      field.querySelectorAll('[aria-invalid]').forEach(function (element) {
+        element.removeAttribute('aria-invalid');
+      });
+      var element = errorElement(control);
+      if (element) element.textContent = '';
+    }
+
+    function message(control) {
+      var data = root(control).dataset;
+      if (control.validity.valueMissing) {
+        return (control.type === 'radio' ? data.errorChoice : data.errorRequired) || control.validationMessage;
+      }
+      if (control.validity.typeMismatch) {
+        return (control.type === 'email' ? data.errorEmail : data.errorUrl) || control.validationMessage;
+      }
+      return control.validationMessage;
+    }
+
+    var focusPending = false;
+    function focusFirst(control) {
+      if (focusPending) return;
+      focusPending = true;
+      control.focus();
+      setTimeout(function () {
+        focusPending = false;
+      });
+    }
+
+    /* Replaces the browser's bubbles with text next to the field */
+    document.addEventListener(
+      'invalid',
+      function (event) {
+        if (!root(event.target) || !errorElement(event.target)) return;
+        event.preventDefault();
+        show(event.target, message(event.target));
+        focusFirst(event.target);
+      },
+      true
+    );
+
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form.matches || !form.matches('.blk-form__form')) return;
+      form.querySelectorAll('.blk-field--checkboxes[data-blk-required]').forEach(function (group) {
+        var first = group.querySelector('input');
+        if (!first || group.querySelector('input:checked')) return;
+        event.preventDefault();
+        show(first, root(first).dataset.errorChoice);
+        focusFirst(first);
+      });
+    });
+
+    ['input', 'change'].forEach(function (type) {
+      document.addEventListener(type, function (event) {
+        var control = event.target;
+        var field = control.closest && control.closest('.blk-field');
+        if (field && field.querySelector('[aria-invalid]') && control.validity.valid) clear(control);
+      });
+    });
+
+    function restore(scope) {
+      scope.querySelectorAll('[data-blk-form-state]').forEach(function (script) {
+        var form = script.closest('form');
+        var state = JSON.parse(script.textContent);
+        Object.keys(state.values).forEach(function (key) {
+          var control = form.elements['contact[' + key + ']'];
+          if (control && state.values[key] && 'value' in control) control.value = state.values[key];
+        });
+        Object.keys(state.errors).forEach(function (key) {
+          var control = form.elements['contact[' + key + ']'];
+          if (control && control.closest) show(control, state.errors[key]);
+        });
+      });
+      var focusTarget = scope.querySelector('[data-blk-form-focus]');
+      if (focusTarget) focusTarget.focus();
+    }
+    restore(document);
+    document.addEventListener('shopify:section:load', function (event) {
+      restore(event.target);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:blk.names.form",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "form_name",
+      "label": "t:blk.settings.form_name",
+      "info": "t:blk.info.added_to_the_email_you_receive_so_you_can_te"
+    },
+    {
+      "type": "richtext",
+      "id": "success_message",
+      "label": "t:blk.settings.success_message",
+      "info": "t:blk.info.replaces_the_fields_after_a_submission_leave"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "blk_form-field" },
+    { "type": "blk_form-submit" },
+    { "type": "blk_flex-row" },
+    { "type": "blk_flex-col" },
+    { "type": "blk_richtext" },
+    { "type": "blk_divider" },
+    { "type": "blk_icon-list" },
+    { "type": "blk_button" },
+    { "type": "blk_cat-input-1" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.contact_form",
+      "category": "t:blk.categories.custom_blocks",
+      "settings": {
+        "form_name": "Contact"
+      },
+      "blocks": [
+        {
+          "type": "blk_form-field",
+          "settings": {
+            "label": "t:blk.defaults.your_name",
+            "field_type": "text",
+            "field_purpose": "name",
+            "required": true
+          }
+        },
+        {
+          "type": "blk_form-field",
+          "settings": {
+            "label": "t:blk.defaults.email",
+            "field_type": "email",
+            "required": true
+          }
+        },
+        {
+          "type": "blk_form-field",
+          "settings": {
+            "label": "t:blk.defaults.how_can_we_help",
+            "field_type": "textarea",
+            "field_purpose": "body",
+            "required": true
+          }
+        },
+        {
+          "type": "blk_form-submit",
+          "settings": {
+            "label": "t:blk.defaults.send_message"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

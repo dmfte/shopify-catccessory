@@ -1,0 +1,191 @@
+{%- doc -%}
+  Horizontal scroll-snap carousel, shared by blk_carousel (any blocks) and blk_blog-carousel (articles).
+  Works without JavaScript as a focusable scroll area; the script adds the previous and next buttons.
+  Set --carousel-columns, --carousel-columns-mobile and --carousel-gap on the block.
+
+  @param {string} id - Unique id, used to connect the buttons to the track.
+  @param {string} slides - Slides HTML. Each direct child is one slide.
+  @param {string} [label] - Accessible name.
+  @param {boolean} [show_arrows] - Render the previous and next buttons, default true.
+  @param {string} [attributes] - Extra attributes for the root element.
+
+  @example
+  {% render 'blk_carousel', id: block.id, slides: slides_html, label: 'Articles' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign show_arrows = show_arrows | default: true, allow_false: true
+  assign track_id = 'blk-carousel-' | append: id
+  assign label = label | strip
+  if label == blank
+    assign label = 'accessibility.slideshow' | t
+  endif
+-%}
+<blk-carousel
+  class="blk-carousel"
+  role="region"
+  aria-roledescription="{{ 'blk.carousel.role' | t | escape }}"
+  aria-label="{{ label | escape }}"
+  data-status="{{ 'accessibility.slide_status' | t: index: '[index]', length: '[length]' | escape }}"
+  {{ attributes }}
+>
+  <div
+    id="{{ track_id }}"
+    class="blk-carousel__track blk-focus"
+    role="group"
+    aria-label="{{ label | escape }}"
+    tabindex="0"
+  >
+    {{- slides -}}
+  </div>
+  {%- if show_arrows -%}
+    <div class="blk-carousel__controls" hidden>
+      <button type="button" class="blk-carousel__button blk-focus" data-carousel="prev" aria-controls="{{ track_id }}">
+        <span class="visually-hidden">{{ 'accessibility.slideshow_previous' | t }}: {{ label | escape }}</span>
+        {%- render 'blk_icon', icon: 'arrow-left' -%}
+      </button>
+      <button type="button" class="blk-carousel__button blk-focus" data-carousel="next" aria-controls="{{ track_id }}">
+        <span class="visually-hidden">{{ 'accessibility.slideshow_next' | t }}: {{ label | escape }}</span>
+        {%- render 'blk_icon', icon: 'arrow-right' -%}
+      </button>
+    </div>
+  {%- endif -%}
+  <div class="visually-hidden" role="status" data-carousel-status></div>
+</blk-carousel>
+
+{% stylesheet %}
+  .blk-carousel {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    & .blk-carousel__track {
+      --carousel-visible: var(--carousel-columns, 3);
+
+      display: flex;
+      gap: var(--carousel-gap, 16px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+
+      @media screen and (max-width: 749px) {
+        --carousel-visible: var(--carousel-columns-mobile, 1.2);
+      }
+
+      /* Slides are sized by the carousel, whatever width the block inside asks for */
+      & > * {
+        flex: 0 0
+          calc((100% - var(--carousel-gap, 16px) * (var(--carousel-visible) - 1)) / var(--carousel-visible)) !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        scroll-snap-align: start;
+      }
+    }
+
+    & .blk-carousel__controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 16px;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    & .blk-carousel__button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgb(var(--color-foreground-rgb) / 0.6);
+      border-radius: 50%;
+      color: var(--color-foreground);
+      background: none;
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible):not([aria-disabled='true']) {
+        border-color: var(--color-primary-button-background);
+        color: var(--color-primary-button-text);
+        background-color: var(--color-primary-button-background);
+      }
+
+      &[aria-disabled='true'] {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('blk-carousel')) {
+    customElements.define(
+      'blk-carousel',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.track = this.querySelector('.blk-carousel__track');
+          this.controls = this.querySelector('.blk-carousel__controls');
+          if (!this.track) return;
+          this.abort = new AbortController();
+          var signal = this.abort.signal;
+          this.track.addEventListener('scroll', () => this.update(), { passive: true, signal: signal });
+          this.addEventListener('click', (event) => this.onClick(event), { signal: signal });
+          this.addEventListener(
+            'shopify:block:select',
+            (event) => event.target.scrollIntoView({ block: 'nearest', inline: 'start' }),
+            { signal: signal }
+          );
+          this.observer = new ResizeObserver(() => this.update());
+          this.observer.observe(this.track);
+          this.update();
+        }
+
+        disconnectedCallback() {
+          if (this.abort) this.abort.abort();
+          if (this.observer) this.observer.disconnect();
+        }
+
+        update() {
+          if (!this.controls) return;
+          var max = this.track.scrollWidth - this.track.clientWidth;
+          var position = Math.abs(this.track.scrollLeft);
+          this.controls.hidden = max <= 1;
+          this.toggle('prev', position <= 1);
+          this.toggle('next', position >= max - 1);
+        }
+
+        /* aria-disabled keeps focus on the button when the end is reached */
+        toggle(direction, disabled) {
+          var button = this.controls.querySelector('[data-carousel="' + direction + '"]');
+          if (disabled) button.setAttribute('aria-disabled', 'true');
+          else button.removeAttribute('aria-disabled');
+        }
+
+        onClick(event) {
+          var button = event.target.closest('[data-carousel]');
+          if (!button || button.getAttribute('aria-disabled') === 'true') return;
+          var slides = Array.from(this.track.children).filter((slide) => slide.offsetWidth > 0);
+          if (!slides.length) return;
+          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+          var step = slides[0].offsetWidth + gap;
+          var perPage = Math.max(1, Math.floor((this.track.clientWidth + gap) / step));
+          var current = Math.round(Math.abs(this.track.scrollLeft) / step);
+          var target = button.dataset.carousel === 'next' ? current + perPage : current - perPage;
+          target = Math.min(Math.max(target, 0), slides.length - 1);
+          var sign = getComputedStyle(this.track).direction === 'rtl' ? -1 : 1;
+          this.track.scrollTo({ left: sign * target * step, behavior: reduced ? 'auto' : 'smooth' });
+          this.querySelector('[data-carousel-status]').textContent = this.dataset.status
+            .replace('[index]', target + 1)
+            .replace('[length]', slides.length);
+        }
+      }
+    );
+  }
+{% endjavascript %}

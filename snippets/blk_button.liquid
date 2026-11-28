@@ -1,0 +1,157 @@
+{%- doc -%}
+  Plain call to action, for places where the cat shape isn't wanted. Renders a link, or a submit
+  button when `type` is 'submit'.
+
+  @param {string} label - Visible label; with the 'icon' style it becomes the accessible name.
+  @param {string} [style] - 'primary' (default), 'secondary', 'link' or 'icon'.
+  @param {string} [icon] - Icon name from blk_icon, shown after the label.
+  @param {string} [url] - Destination. A blank url renders a disabled link.
+  @param {string} [type] - 'link' (default) or 'submit'.
+  @param {boolean} [new_tab] - Open in a new tab, announced to screen readers.
+  @param {boolean} [outline] - Icon style only: outlined circle instead of a filled one.
+  @param {boolean} [cover] - Stretch the link over the closest positioned container.
+  @param {string} [attributes] - Extra attributes for the root element.
+
+  @example
+  {% render 'blk_button', label: 'Shipping', url: '/pages/shipping', style: 'link', icon: 'arrow-right' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign style = style | default: 'primary'
+  assign btn_class = 'blk-btn blk-btn--' | append: style
+  if style == 'icon' and outline
+    assign btn_class = btn_class | append: ' blk-btn--outline'
+  endif
+  if cover
+    assign btn_class = btn_class | append: ' blk-btn--cover'
+  endif
+  if style == 'icon'
+    assign icon = icon | default: 'arrow-right'
+  endif
+-%}
+{%- capture inner -%}
+  <span class="{% if style == 'icon' %}visually-hidden{% else %}blk-btn__label{% endif %}">{{ label | escape }}</span>
+  {%- render 'blk_icon', icon: icon -%}
+  {%- if new_tab and url != blank -%}
+    <span class="visually-hidden">{{ 'accessibility.new_window' | t }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+{%- if type == 'submit' -%}
+  <button type="submit" class="{{ btn_class }} blk-focus" {{ attributes }}>{{ inner }}</button>
+{%- else -%}
+  <a
+    class="{{ btn_class }} blk-focus"
+    {% if url != blank %}
+      href="{{ url }}"
+      {% if new_tab %}
+        target="_blank" rel="noopener"
+      {% endif %}
+    {% else %}
+      role="link" aria-disabled="true"
+    {% endif %}
+    {{ attributes }}
+  >
+    {{- inner -}}
+  </a>
+{%- endif -%}
+
+{% stylesheet %}
+  .blk-btn {
+    --btn-background: var(--color-primary-button-background);
+    --btn-color: var(--color-primary-button-text);
+    --btn-border: var(--color-primary-button-border, transparent);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: var(--btn-width, auto);
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 24px;
+    border: 1px solid var(--btn-border);
+    border-radius: var(--btn-radius, 4px);
+    font: inherit;
+    font-size: var(--btn-label-size, 16px);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    color: var(--btn-color);
+    background-color: var(--btn-background);
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      cursor: default;
+    }
+
+    &.blk-btn--secondary {
+      --btn-background: var(--color-secondary-button-background);
+      --btn-color: var(--color-secondary-button-text);
+      --btn-border: var(--color-secondary-button-text);
+    }
+
+    /* Accent-colored text on the section background, like the theme's text links */
+    &.blk-btn--link {
+      --btn-background: transparent;
+      --btn-color: var(--color-primary-button-background);
+      --btn-border: transparent;
+
+      justify-content: flex-start;
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      font-weight: 600;
+      text-align: inherit;
+    }
+
+    &.blk-btn--icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    &.blk-btn--outline {
+      --btn-background: transparent;
+      --btn-color: var(--color-primary-button-background);
+      --btn-border: rgb(var(--color-foreground-rgb) / 0.6);
+    }
+
+    &.blk-btn--cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+  }
+
+  /* The container of a covering link is the clickable card */
+  .blk-flex:has(> .shopify-block > .blk-btn--cover) {
+    position: relative;
+  }
+
+  .blk-btn:is(:hover, :focus-visible):not([aria-disabled='true']) {
+    --btn-background: var(--color-primary-button-hover-background);
+    --btn-color: var(--color-primary-button-hover-text);
+    --btn-border: var(--color-primary-button-hover-border, transparent);
+
+    &.blk-btn--secondary {
+      --btn-background: var(--color-secondary-button-hover-background);
+      --btn-color: var(--color-secondary-button-hover-text);
+      --btn-border: var(--color-secondary-button-hover-text);
+    }
+
+    &.blk-btn--link {
+      --btn-background: transparent;
+      --btn-color: var(--color-primary-button-background);
+
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+{% endstylesheet %}

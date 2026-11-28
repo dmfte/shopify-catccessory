@@ -1,0 +1,231 @@
+{% doc %}
+  One panel of blk_tabs. Its title becomes the tab; without JavaScript it stays a heading above the panel.
+  `"tag": null`: the root keeps Shopify's block id, which the tablist points at.
+{% enddoc %}
+
+{% liquid
+  assign level = block.settings.heading_level | default: 'h3'
+  assign title = block.settings.title | strip
+%}
+<section id="shopify-block-{{ block.id }}" class="shopify-block blk-tab" {{ block.shopify_attributes }}>
+  {% style %}
+    {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+    #shopify-block-{{ block.id }} {
+      box-sizing: border-box;
+      width: 100%;
+    }
+  {% endstyle %}
+  {% if title != blank %}
+    <{{ level }} class="blk-tab__title">{{ title | escape }}</{{ level }}>
+  {% elsif request.design_mode %}
+    <div class="blk-empty">{{ 'blk.placeholders.add_title' | t }}</div>
+  {% endif %}
+  <div class="blk-tab__content">
+    {{ block.settings.richtext }}
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  /* blk-box-styles sets display by id, so the hidden attribute needs help */
+  .blk-tab[hidden],
+  .blk-tab__title[hidden] {
+    display: none !important;
+  }
+
+  .blk-tab__content {
+    color: var(--color-foreground);
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blk.names.tab",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:blk.settings.title",
+      "default": "t:blk.defaults.tab"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.title_level",
+      "options": [
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "h3",
+      "info": "t:blk.info.what_screen_readers_announce_it_does_not_cha"
+    },
+    {
+      "type": "richtext",
+      "id": "richtext",
+      "label": "t:blk.settings.text",
+      "default": "t:blk.defaults.rt_add_your_text_here"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.tab",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

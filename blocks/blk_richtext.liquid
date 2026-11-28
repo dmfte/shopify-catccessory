@@ -1,3 +1,10 @@
+{% doc %}
+  Rich text with optional heading-level override, theme type preset and per-tag px sizes.
+  Heading level (what assistive tech hears) and visual size (classes) are separate: changing the
+  level keeps the look of the level picked in the editor unless a preset or px size is set.
+  Text color always comes from the color scheme.
+{% enddoc %}
+
 {% liquid
   assign full_width_mobile = block.settings.full_width
   assign alignment_mobile = block.settings.alignment
@@ -10,29 +17,64 @@
     assign alignment_mobile = block.settings.alignment_mobile
   endif
 
+  case block.settings.text_color
+    when 'text'
+      assign text_color = 'var(--color-foreground)'
+    when 'heading'
+      assign text_color = 'var(--color-foreground-heading)'
+    else
+      assign text_color = 'var(--color-primary-button-background)'
+  endcase
+
+  assign level = block.settings.heading_level | default: 'auto'
+  assign preset = block.settings.type_preset | default: 'default'
+
+  assign html = block.settings.richtext | replace: '::', '<br>' | replace: 'u^', '<u>' | replace: 'u%', '</u>' | replace: '~^', '<s>' | replace: '~$', '</s>' | replace: 's^', '<sup>' | replace: 's$', '</sup>' | replace: 'b^', '<sub>' | replace: 'b$', '</sub>'
+
+  if preset != 'default'
+    assign p_open = '<p class="' | append: preset | append: '">'
+    assign html = html | replace: '<p>', p_open
+  endif
+
+  for n in (1..6)
+    assign source_tag = 'h' | append: n
+    assign target_tag = level
+    if level == 'auto'
+      assign target_tag = source_tag
+    endif
+    assign visual = preset
+    if preset == 'default'
+      assign visual = source_tag
+    endif
+    assign source_open = '<' | append: source_tag | append: '>'
+    assign source_close = '</' | append: source_tag | append: '>'
+    assign target_open = '<' | append: target_tag | append: ' class="' | append: visual | append: ' blk-rt-' | append: source_tag | append: '">'
+    assign target_close = '</' | append: target_tag | append: '>'
+    assign html = html | replace: source_open, target_open | replace: source_close, target_close
+  endfor
+
   assign font_size_tags = 'p,h1,h2,h3,h4,h5,h6' | split: ','
 %}
 {% style %}
-  :root {
-    --color-brand-primary: {{ block.settings.font_color }};
-  }
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
   #shopify-block-{{ block.id }} {
-    color: var(--color-brand-primary);
+    --color: {{ text_color }};
+    color: var(--color);
     {% if block.settings.full_width %}
         width: 100%;
         text-align: {{ block.settings.alignment }};
     {% endif %}
-    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px;
   }
   #shopify-block-{{ block.id }} > * {
     margin: 0;
   }
   {% if block.settings.p_style == 'eyebrow' %}
-  #shopify-block-{{ block.id }} p {
+  #shopify-block-{{ block.id }} p:not([class*='blk-rt-']) {
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-weight: 600;
-    {% if block.settings.font_size_p == 0 %}
+    {% if block.settings.font_size_p == 0 and preset == 'default' %}
     font-size: 0.75rem;
     {% endif %}
   }
@@ -40,7 +82,7 @@
   {% for tag in font_size_tags %}
     {% assign size_key = 'font_size_' | append: tag %}
     {% if block.settings[size_key] > 0 %}
-  #shopify-block-{{ block.id }} {{ tag }} {
+  #shopify-block-{{ block.id }} {% if tag == 'p' %}p:not([class*='blk-rt-']){% else %}.blk-rt-{{ tag }}{% endif %} {
     font-size: {{ block.settings[size_key] }}px;
   }
     {% endif %}
@@ -54,402 +96,467 @@
           width: auto;
           text-align: inherit;
       {% endif %}
-      padding: {{ block.settings.padding_top_mobile }}px {{ block.settings.padding_right_mobile }}px {{ block.settings.padding_bottom_mobile }}px {{ block.settings.padding_left_mobile }}px;
     }
     {% for tag in font_size_tags %}
       {% assign size_key = 'font_size_' | append: tag | append: '_mobile' %}
       {% if block.settings[size_key] > 0 %}
-    #shopify-block-{{ block.id }} {{ tag }} {
+    #shopify-block-{{ block.id }} {% if tag == 'p' %}p:not([class*='blk-rt-']){% else %}.blk-rt-{{ tag }}{% endif %} {
       font-size: {{ block.settings[size_key] }}px;
     }
       {% endif %}
     {% endfor %}
   }
 {% endstyle %}
-{{
-  block.settings.richtext
-  | replace: '::', '<br>'
-  | replace: 'u^', '<u>'
-  | replace: 'u%', '</u>'
-  | replace: '~^', '<s>'
-  | replace: '~$', '</s>'
-  | replace: 's^', '<sup>'
-  | replace: 's$', '</sup>'
-  | replace: 'b^', '<sub>'
-  | replace: 'b$', '</sub>'
-}}
+{{ html }}
+
 {% schema %}
 {
-  "name": "Richtext block",
+  "name": "t:blk.names.richtext_block",
   "settings": [
     {
       "type": "header",
-      "content": "Richtext"
+      "content": "t:blk.content.richtext"
     },
     {
       "type": "richtext",
       "id": "richtext",
-      "label": "Text",
-      "default": "<p>Default text</p>",
-      "info": "Use :: to force a breakline, ~^..~$ to strikethrough, u^..u$ to underline, s^..s$ for superscript, b^..b$ for underscript"
+      "label": "t:blk.settings.text",
+      "default": "t:blk.defaults.richtext",
+      "info": "t:blk.info.use_to_force_a_breakline_to_strikethrough_u"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.heading_level",
+      "options": [
+        { "value": "auto", "label": "t:blk.options.as_written_in_the_text" },
+        { "value": "h1", "label": "t:blk.options.heading_1" },
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "auto",
+      "info": "t:blk.info.what_screen_readers_announce_for_every_headi"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:blk.settings.text_style",
+      "options": [
+        { "value": "default", "label": "t:blk.options.default" },
+        { "value": "paragraph", "label": "t:blk.options.paragraph" },
+        { "value": "h1", "label": "t:blk.options.h1" },
+        { "value": "h2", "label": "t:blk.options.h2" },
+        { "value": "h3", "label": "t:blk.options.h3" },
+        { "value": "h4", "label": "t:blk.options.h4" },
+        { "value": "h5", "label": "t:blk.options.h5" },
+        { "value": "h6", "label": "t:blk.options.h6" }
+      ],
+      "default": "default",
+      "info": "t:blk.info.uses_a_typography_preset_from_the_theme_sett"
     },
     {
       "type": "select",
       "id": "p_style",
-      "label": "Use <p> as:",
+      "label": "t:blk.settings.use_paragraphs_as",
       "options": [
-        {
-          "value": "paragraph",
-          "label": "Paragraph"
-        },
-        {
-          "value": "eyebrow",
-          "label": "Eyebrow text"
-        }
+        { "value": "paragraph", "label": "t:blk.options.paragraph" },
+        { "value": "eyebrow", "label": "t:blk.options.eyebrow_text" }
       ],
       "default": "paragraph",
-      "info": "Eyebrow text is uppercase with wide letter spacing. Override its size with the <p> font size settings below"
+      "info": "t:blk.info.eyebrow_text_is_uppercase_with_wide_letter_s"
     },
     {
-      "type": "color",
-      "id": "font_color",
-      "label": "Font color",
-      "default": "#5A6E3C",
-      "info": "Sets the sitewide --color-brand-primary variable"
+      "type": "select",
+      "id": "text_color",
+      "label": "t:blk.settings.text_color",
+      "options": [
+        { "value": "accent", "label": "t:blk.options.accent" },
+        { "value": "text", "label": "t:blk.options.text" },
+        { "value": "heading", "label": "t:blk.options.heading" }
+      ],
+      "default": "accent",
+      "info": "t:blk.info.taken_from_the_color_scheme_accent_is_the_sc"
     },
     {
       "type": "header",
-      "content": "Desktop settings"
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
     },
     {
       "type": "range",
       "id": "font_size_p",
-      "label": "Font size: <p>",
+      "label": "t:blk.settings.font_size_paragraph",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h1",
-      "label": "Font size: <h1>",
+      "label": "t:blk.settings.font_size_h1",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h2",
-      "label": "Font size: <h2>",
+      "label": "t:blk.settings.font_size_h2",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h3",
-      "label": "Font size: <h3>",
+      "label": "t:blk.settings.font_size_h3",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h4",
-      "label": "Font size: <h4>",
+      "label": "t:blk.settings.font_size_h4",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h5",
-      "label": "Font size: <h5>",
+      "label": "t:blk.settings.font_size_h5",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "range",
       "id": "font_size_h6",
-      "label": "Font size: <h6>",
+      "label": "t:blk.settings.font_size_h6",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the theme default"
+      "info": "t:blk.info.0_uses_the_theme_default_or_the_text_style"
     },
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "Full width",
+      "label": "t:blk.settings.full_width",
       "default": true,
-      "info": "When off, its alignment will depend on the parent's settings"
+      "info": "t:blk.info.when_off_its_alignment_will_depend_on_the_pa"
     },
     {
       "type": "select",
       "id": "alignment",
-      "label": "Text alignment",
+      "label": "t:blk.settings.text_alignment",
       "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
+        { "value": "left", "label": "t:blk.options.left" },
+        { "value": "center", "label": "t:blk.options.center" },
+        { "value": "right", "label": "t:blk.options.right" }
       ],
       "default": "left",
-      "info": "Only effective when 'Full width' is on",
+      "info": "t:blk.info.only_effective_when_full_width_is_on",
       "visible_if": "{{ block.settings.full_width }}"
     },
     {
       "type": "header",
-      "content": "Paddings",
-      "info": "In pixels"
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_top",
-      "label": "Padding top",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_bottom",
-      "label": "Padding bottom",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_left",
-      "label": "Padding left",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_right",
-      "label": "Padding right",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_right",
       "default": 0
     },
     {
       "type": "header",
-      "content": "Mobile settings"
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
     },
     {
       "type": "select",
       "id": "full_width_mobile",
-      "label": "Full width",
+      "label": "t:blk.settings.full_width",
       "options": [
-        {
-          "value": "default",
-          "label": "Same as desktop"
-        },
-        {
-          "value": "on",
-          "label": "On"
-        },
-        {
-          "value": "off",
-          "label": "Off"
-        }
+        { "value": "default", "label": "t:blk.options.same_as_desktop" },
+        { "value": "on", "label": "t:blk.options.on" },
+        { "value": "off", "label": "t:blk.options.off" }
       ],
       "default": "default",
-      "info": "When off, its alignment will depend on the parent's settings"
+      "info": "t:blk.info.when_off_its_alignment_will_depend_on_the_pa"
     },
     {
       "type": "select",
       "id": "alignment_mobile",
-      "label": "Text alignment",
+      "label": "t:blk.settings.text_alignment",
       "options": [
-        {
-          "value": "default",
-          "label": "Same as desktop"
-        },
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
+        { "value": "default", "label": "t:blk.options.same_as_desktop" },
+        { "value": "left", "label": "t:blk.options.left" },
+        { "value": "center", "label": "t:blk.options.center" },
+        { "value": "right", "label": "t:blk.options.right" }
       ],
       "default": "default",
-      "info": "Only effective when 'Full width' is on",
+      "info": "t:blk.info.only_effective_when_full_width_is_on",
       "visible_if": "{{ block.settings.full_width_mobile != 'off' }}"
     },
     {
       "type": "range",
       "id": "font_size_p_mobile",
-      "label": "Font size: <p>",
+      "label": "t:blk.settings.font_size_paragraph",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h1_mobile",
-      "label": "Font size: <h1>",
+      "label": "t:blk.settings.font_size_h1",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h2_mobile",
-      "label": "Font size: <h2>",
+      "label": "t:blk.settings.font_size_h2",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h3_mobile",
-      "label": "Font size: <h3>",
+      "label": "t:blk.settings.font_size_h3",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h4_mobile",
-      "label": "Font size: <h4>",
+      "label": "t:blk.settings.font_size_h4",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h5_mobile",
-      "label": "Font size: <h5>",
+      "label": "t:blk.settings.font_size_h5",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "range",
       "id": "font_size_h6_mobile",
-      "label": "Font size: <h6>",
+      "label": "t:blk.settings.font_size_h6",
       "min": 0,
       "max": 80,
       "step": 1,
       "unit": "px",
       "default": 0,
-      "info": "0 uses the desktop size"
+      "info": "t:blk.info.0_uses_the_desktop_size"
     },
     {
       "type": "header",
-      "content": "Paddings",
-      "info": "In pixels"
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_top_mobile",
-      "label": "Padding top",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_bottom_mobile",
-      "label": "Padding bottom",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_left_mobile",
-      "label": "Padding left",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_right_mobile",
-      "label": "Padding right",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
       "default": 0
     }
   ],
   "presets": [
     {
-      "name": "Richtext block",
-      "category": "Custom blocks"
+      "name": "t:blk.names.richtext_block",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

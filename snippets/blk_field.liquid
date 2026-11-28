@@ -1,0 +1,406 @@
+{%- doc -%}
+  One labelled form control, shared by blk_form-field, blk_cat-input-1 and blk_email-signup.
+  It knows nothing about the form around it: blk_form wires server errors and kept values to the
+  control by its `name`. The error element is always in the DOM and is linked with
+  `aria-describedby`; the form script fills it.
+
+  @param {string} id - Unique id for the control.
+  @param {string} name - Submitted name, e.g. 'contact[email]'.
+  @param {string} label - Label. Always in the DOM.
+  @param {string} [type] - text, email, tel, url, number, date, search, textarea, select, choices, checkboxes or checkbox.
+  @param {string} [style] - 'box' (default) or 'cat' (single-line fields only).
+  @param {boolean} [hide_label] - Hide the label visually.
+  @param {string} [label_html] - Rich label, used by the single checkbox only.
+  @param {string} [placeholder] - Example value.
+  @param {string} [help] - Help text below the control.
+  @param {string} [options] - Comma-separated options for select, choices and checkboxes.
+  @param {boolean} [required] - Required field.
+  @param {string} [autocomplete] - Autocomplete token.
+  @param {number} [rows] - Textarea height in lines.
+  @param {string} [value] - Prefilled value.
+  @param {boolean} [invalid] - Render in the error state.
+  @param {string} [error] - Error message to render.
+  @param {string} [attributes] - Extra attributes for the root element.
+
+  @example
+  {% render 'blk_field', id: 'contact-email', name: 'contact[email]', label: 'Email', type: 'email', required: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign type = type | default: 'text'
+  assign rows = rows | default: 6
+  assign is_group = false
+  if type == 'choices' or type == 'checkboxes'
+    assign is_group = true
+  endif
+  assign error_id = id | append: '-error'
+  assign help_id = id | append: '-help'
+  assign described_by = error_id
+  if help != blank
+    assign described_by = help_id | append: ' ' | append: error_id
+  endif
+  assign option_list = options | split: ','
+  assign field_class = 'blk-field blk-field--' | append: type
+  assign single_line = 'text,email,tel,url,number,date,search' | split: ','
+  if style == 'cat' and single_line contains type
+    assign field_class = field_class | append: ' blk-field--cat'
+  endif
+-%}
+{%- capture label_inner -%}
+  {{- label | escape -}}
+  {%- if required -%}
+    <span class="blk-field__required" aria-hidden="true">*</span>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture control_attributes -%}
+  name="{{ name | escape }}" aria-describedby="{{ described_by }}"
+  {% if required %}required{% endif %}
+  {% if invalid %}aria-invalid="true"{% endif %}
+  {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+{%- endcapture -%}
+{%- if is_group -%}
+  <fieldset
+    class="{{ field_class }}"
+    aria-describedby="{{ described_by }}"
+    {% if required %}
+      data-blk-required
+    {% endif %}
+    {{ attributes }}
+  >
+    <legend class="blk-field__label{% if hide_label %} visually-hidden{% endif %}">{{ label_inner }}</legend>
+    <div class="blk-field__choices">
+      {%- for option in option_list -%}
+        {%- assign option_label = option | strip -%}
+        {%- if option_label != blank -%}
+          {%- assign option_id = id | append: '-' | append: forloop.index -%}
+          <label class="blk-field__choice blk-field__choice--pill" for="{{ option_id }}">
+            <input
+              id="{{ option_id }}"
+              type="{% if type == 'choices' %}radio{% else %}checkbox{% endif %}"
+              name="{{ name | escape }}{% if type == 'checkboxes' %}[]{% endif %}"
+              value="{{ option_label | escape }}"
+              {% if required and type == 'choices' %}
+                required
+              {% endif %}
+            >
+            <span>{{ option_label | escape }}</span>
+          </label>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- if help != blank -%}
+      <p class="blk-field__help" id="{{ help_id }}">{{ help | escape }}</p>
+    {%- endif -%}
+    <p class="blk-field__error" id="{{ error_id }}">{{ error }}</p>
+  </fieldset>
+{%- elsif type == 'checkbox' -%}
+  <div class="{{ field_class }}" {{ attributes }}>
+    <label class="blk-field__choice" for="{{ id }}">
+      <input id="{{ id }}" type="checkbox" value="{{ 'blk.form.yes' | t }}" {{ control_attributes }}>
+      <span>
+        {%- if label_html != blank -%}
+          {{ label_html }}
+        {%- else -%}
+          {{ label | escape }}
+        {%- endif -%}
+        {%- if required -%}<span class="blk-field__required" aria-hidden="true">*</span>{%- endif -%}
+      </span>
+    </label>
+    {%- if help != blank -%}
+      <p class="blk-field__help" id="{{ help_id }}">{{ help | escape }}</p>
+    {%- endif -%}
+    <p class="blk-field__error" id="{{ error_id }}">{{ error }}</p>
+  </div>
+{%- else -%}
+  <div class="{{ field_class }}" {{ attributes }}>
+    <label class="blk-field__label{% if hide_label %} visually-hidden{% endif %}" for="{{ id }}">{{ label_inner }}</label>
+    <div class="blk-field__control">
+      {%- if style == 'cat' and single_line contains type -%}
+        <span class="blk-field__cat" aria-hidden="true"></span>
+      {%- endif -%}
+      {%- case type -%}
+        {%- when 'textarea' -%}
+          <textarea
+            id="{{ id }}"
+            class="blk-field__input"
+            rows="{{ rows }}"
+            {% if placeholder != blank %}
+              placeholder="{{ placeholder | escape }}"
+            {% endif %}
+            {{ control_attributes }}
+          >{{ value | escape }}</textarea>
+        {%- when 'select' -%}
+          <select id="{{ id }}" class="blk-field__input" {{ control_attributes }}>
+            <option value="">{{ placeholder | default: '—' | escape }}</option>
+            {%- for option in option_list -%}
+              {%- assign option_label = option | strip -%}
+              {%- if option_label != blank -%}
+                <option value="{{ option_label | escape }}">{{ option_label | escape }}</option>
+              {%- endif -%}
+            {%- endfor -%}
+          </select>
+          {%- render 'blk_icon', icon: 'chevron-down', class: 'blk-field__caret' -%}
+        {%- else -%}
+          <input
+            id="{{ id }}"
+            class="blk-field__input"
+            type="{{ type }}"
+            {% if value != blank %}
+              value="{{ value | escape }}"
+            {% endif %}
+            {% if placeholder != blank %}
+              placeholder="{{ placeholder | escape }}"
+            {% endif %}
+            {% if type == 'email' %}
+              spellcheck="false" autocapitalize="off"
+            {% endif %}
+            {{ control_attributes }}
+          >
+      {%- endcase -%}
+    </div>
+    {%- if help != blank -%}
+      <p class="blk-field__help" id="{{ help_id }}">{{ help | escape }}</p>
+    {%- endif -%}
+    <p class="blk-field__error" id="{{ error_id }}">{{ error }}</p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .blk-field {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & .blk-field__label {
+      display: block;
+      margin-bottom: 8px;
+      padding: 0;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--color-foreground-heading);
+    }
+
+    & .blk-field__required {
+      margin-left: 0.2em;
+    }
+
+    & .blk-field__control {
+      position: relative;
+      display: flex;
+    }
+
+    & .blk-field__input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      border: 1px solid var(--color-input-border);
+      border-radius: var(--style-border-radius-inputs, 4px);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--color-input-text);
+      background-color: var(--color-input-background);
+      box-shadow: none;
+
+      &::placeholder {
+        color: rgb(var(--color-input-text-rgb) / 0.8);
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-foreground);
+        outline-offset: 3px;
+      }
+
+      &[aria-invalid='true'] {
+        border-width: 2px;
+        border-color: var(--color-foreground);
+      }
+    }
+
+    & textarea.blk-field__input {
+      padding-block: 14px;
+      resize: vertical;
+    }
+
+    & select.blk-field__input {
+      padding-right: 44px;
+      appearance: none;
+    }
+
+    & .blk-field__caret {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      translate: 0 -50%;
+      pointer-events: none;
+      color: var(--color-input-text);
+    }
+
+    & .blk-field__help,
+    & .blk-field__error {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    & .blk-field__error {
+      font-weight: 600;
+      color: var(--color-foreground);
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    & .blk-field__choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    & .blk-field__choice {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 24px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--color-foreground);
+      cursor: pointer;
+
+      & input {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        margin: 2px 0 0;
+        accent-color: var(--color-primary-button-background);
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--color-foreground);
+        outline-offset: 3px;
+      }
+
+      & input:focus-visible {
+        outline: none;
+      }
+    }
+
+    /* Pills: the native control covers the pill, so it stays the real target */
+    & .blk-field__choice--pill {
+      border-radius: 999px;
+
+      & input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      & span {
+        padding: 11px 18px;
+        border: 1px solid var(--color-input-border);
+        border-radius: 999px;
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--color-input-text);
+        background-color: var(--color-input-background);
+      }
+
+      & input:checked + span {
+        border-color: var(--color-primary-button-background);
+        color: var(--color-primary-button-text);
+        background-color: var(--color-primary-button-background);
+      }
+
+      & input:hover:not(:checked) + span {
+        border-color: var(--color-primary-button-background);
+      }
+    }
+
+    @media (forced-colors: active) {
+      & .blk-field__choice--pill input:checked + span {
+        outline: 3px solid Highlight;
+      }
+    }
+
+    &.blk-field--cat {
+      & .blk-field__control {
+        box-sizing: border-box;
+        height: 54px;
+        padding-left: 35px;
+      }
+
+      & .blk-field__cat {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-bottom: 4px solid var(--color-primary-button-background);
+
+        @supports (clip-path: shape(from 0px 0px, hline to 10px)) {
+          border-bottom: 0;
+          background-color: var(--color-primary-button-background);
+          clip-path: shape(
+            from 25px 13px,
+            curve to 18px 5px with 24px 8px / 24px 6px,
+            line to 18px 5px,
+            line to 16px 2px,
+            line to 14px 6px,
+            curve to 9px 17px with 9px 8px / 10px 11px,
+            curve to 4px 37px with 6px 22px / 2px 24px,
+            curve to 11px 49px with 1px 39px / 2px 49px,
+            hline to 23px,
+            curve to 26px 34px with 30px 49px / 33px 35px,
+            curve to 22px 21px with 26px 29px / 25px 25px,
+            curve to 27px 14px with 26px 19px / 27px 17px,
+            line to 25px 13px,
+            move to 22px 6px,
+            line to 21px 3px,
+            line to 18px 5px,
+            move to 16px 46px,
+            curve to 28px 52px with 18px 50px / 21px 52px,
+            hline by calc(100% - 30px),
+            arc by 0px -4px of 1px ccw small,
+            hline by calc(-1 * (100% - 30px)),
+            curve by -8px -6px with -6px 0px / -8px -2px
+          );
+        }
+      }
+
+      & .blk-field__input {
+        position: relative;
+        min-height: 0;
+        height: 34px;
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        color: var(--color-foreground);
+        background-color: transparent;
+
+        &::placeholder {
+          color: rgb(var(--color-foreground-rgb) / 0.8);
+        }
+
+        &:focus-visible {
+          outline: none;
+        }
+      }
+
+      /* The ring sits on the unclipped control so the silhouette cannot cut it off */
+      & .blk-field__control:has(:focus-visible) {
+        outline: 2px solid var(--color-foreground);
+        outline-offset: 3px;
+      }
+    }
+  }
+{% endstylesheet %}

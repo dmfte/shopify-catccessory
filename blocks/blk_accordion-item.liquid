@@ -1,0 +1,241 @@
+{% doc %}
+  One row of blk_accordion (`snippets/blk_accordion-item.liquid`). The answer is rich text,
+  child blocks, or both.
+{% enddoc %}
+
+{% liquid
+  assign level = block.settings.heading_level | default: 'h3'
+  assign title = block.settings.title | strip
+  assign preset = block.settings.type_preset
+  if preset == 'default'
+    assign preset = ''
+  endif
+%}
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+  #shopify-block-{{ block.id }} {
+    width: 100%;
+  }
+{% endstyle %}
+{% if title != blank %}
+  {% capture content %}
+    {{ block.settings.richtext }}
+    {% content_for 'blocks' %}
+  {% endcapture %}
+  {% render 'blk_accordion-item',
+    title: title,
+    heading_level: level,
+    class: preset,
+    content: content,
+    open: block.settings.open_by_default,
+    attributes: block.shopify_attributes
+  %}
+{% elsif request.design_mode %}
+  <div class="blk-empty" {{ block.shopify_attributes }}>{{ 'blk.placeholders.add_title' | t }}</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:blk.names.accordion_row",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:blk.settings.title",
+      "default": "t:blk.defaults.question"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.title_level",
+      "options": [
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "h3",
+      "info": "t:blk.info.what_screen_readers_announce_it_does_not_cha"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:blk.settings.title_style",
+      "options": [
+        { "value": "default", "label": "t:blk.options.default" },
+        { "value": "paragraph", "label": "t:blk.options.paragraph" },
+        { "value": "h1", "label": "t:blk.options.h1" },
+        { "value": "h2", "label": "t:blk.options.h2" },
+        { "value": "h3", "label": "t:blk.options.h3" },
+        { "value": "h4", "label": "t:blk.options.h4" },
+        { "value": "h5", "label": "t:blk.options.h5" },
+        { "value": "h6", "label": "t:blk.options.h6" }
+      ],
+      "default": "default",
+      "info": "t:blk.info.uses_a_typography_preset_from_the_theme_sett"
+    },
+    {
+      "type": "richtext",
+      "id": "richtext",
+      "label": "t:blk.settings.text",
+      "default": "t:blk.defaults.rt_add_your_text_here"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_by_default",
+      "label": "t:blk.settings.open_by_default",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.accordion_row",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

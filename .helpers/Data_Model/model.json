@@ -1,0 +1,127 @@
+{
+  "metaobjects": [
+    {
+      "type": "material",
+      "name": "Material",
+      "displayNameKey": "name",
+      "page": "materials",
+      "fields": [
+        ["name", "Name", "single_line_text_field", true],
+        ["summary", "Summary", "multi_line_text_field", false],
+        ["description", "Description", "rich_text_field", false],
+        ["image", "Image", "file_reference", false]
+      ]
+    },
+    {
+      "type": "job_opening",
+      "name": "Job opening",
+      "displayNameKey": "title",
+      "page": "careers",
+      "fields": [
+        ["title", "Title", "single_line_text_field", true],
+        ["team", "Team", "single_line_text_field", false],
+        ["location", "Location", "single_line_text_field", false],
+        ["schedule", "Schedule", "single_line_text_field", false],
+        ["description", "Description", "rich_text_field", false],
+        ["apply_url", "Apply link", "url", false],
+        ["position", "Position", "number_integer", false]
+      ]
+    },
+    {
+      "type": "milestone",
+      "name": "Milestone",
+      "displayNameKey": "title",
+      "fields": [
+        ["year", "Year", "single_line_text_field", true],
+        ["title", "Title", "single_line_text_field", true],
+        ["text", "Text", "multi_line_text_field", false],
+        ["image", "Image", "file_reference", false],
+        ["position", "Position", "number_integer", false]
+      ]
+    },
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "displayNameKey": "author",
+      "fields": [
+        ["author", "Author", "single_line_text_field", true],
+        ["quote", "Quote", "multi_line_text_field", true],
+        ["detail", "Detail", "single_line_text_field", false],
+        ["rating", "Rating", "rating", false],
+        ["image", "Image", "file_reference", false],
+        ["position", "Position", "number_integer", false]
+      ]
+    },
+    {
+      "type": "customer_photo",
+      "name": "Customer photo",
+      "displayNameKey": "caption",
+      "fields": [
+        ["caption", "Caption", "single_line_text_field", true],
+        ["image", "Image", "file_reference", true],
+        ["link", "Link", "url", false],
+        ["position", "Position", "number_integer", false]
+      ]
+    },
+    {
+      "type": "faq_item",
+      "name": "FAQ item",
+      "displayNameKey": "question",
+      "fields": [
+        ["question", "Question", "single_line_text_field", true],
+        ["answer", "Answer", "rich_text_field", true],
+        ["position", "Position", "number_integer", false]
+      ]
+    }
+  ],
+  "metafields": [
+    ["PRODUCT", "custom", "materials", "Materials", "list.metaobject_reference", "material"],
+    ["PRODUCT", "custom", "dimensions", "Dimensions", "single_line_text_field"],
+    ["PRODUCT", "custom", "care", "Care", "multi_line_text_field"],
+    ["PRODUCT", "custom", "cat_size_range", "Cat size range", "single_line_text_field"],
+    ["PRODUCT", "custom", "pairs_with", "Pairs well with", "list.product_reference"],
+    ["COLLECTION", "custom", "banner", "Banner", "file_reference"],
+    ["COLLECTION", "custom", "seo_copy", "SEO copy", "rich_text_field"],
+    ["ARTICLE", "custom", "reading_time", "Reading time (minutes)", "number_integer"],
+    ["ARTICLE", "custom", "related_products", "Related products", "list.product_reference"]
+  ],
+  "standard_metafields": [
+    ["PRODUCT", "reviews", "rating"],
+    ["PRODUCT", "reviews", "rating_count"]
+  ],
+  "entries": [
+    {
+      "type": "milestone",
+      "handle": "the-first-stitch",
+      "fields": {
+        "year": "2019",
+        "title": "The First Stitch",
+        "image": "file:milestone-1",
+        "position": "1",
+        "text": "One hand-sewn collar, made for one very particular cat, on a kitchen table that still smells faintly of thread."
+      }
+    },
+    {
+      "type": "milestone",
+      "handle": "catccessory-is-born",
+      "fields": {
+        "year": "2021",
+        "title": "Catccessory is Born",
+        "image": "file:milestone-2",
+        "position": "2",
+        "text": "The waitlist outgrew the kitchen table. We opened a proper studio, wrote down our sourcing standards, and gave the name a home."
+      }
+    },
+    {
+      "type": "milestone",
+      "handle": "a-growing-family",
+      "fields": {
+        "year": "Today",
+        "title": "A Growing Family",
+        "image": "file:milestone-3",
+        "position": "3",
+        "text": "Thousands of cats and their humans later, Mochi's high standards are still the bar every product has to clear before it ships."
+      }
+    }
+  ]
+}

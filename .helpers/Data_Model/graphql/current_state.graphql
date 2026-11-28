@@ -1,0 +1,26 @@
+query CurrentDataModel {
+  metaobjectDefinitions(first: 100) {
+    nodes {
+      id
+      type
+    }
+  }
+  product: metafieldDefinitions(first: 100, ownerType: PRODUCT) {
+    nodes {
+      namespace
+      key
+    }
+  }
+  collection: metafieldDefinitions(first: 100, ownerType: COLLECTION) {
+    nodes {
+      namespace
+      key
+    }
+  }
+  article: metafieldDefinitions(first: 100, ownerType: ARTICLE) {
+    nodes {
+      namespace
+      key
+    }
+  }
+}

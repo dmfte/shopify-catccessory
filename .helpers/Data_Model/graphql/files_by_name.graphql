@@ -1,0 +1,12 @@
+query FilesByName($query: String!) {
+  files(first: 5, query: $query) {
+    nodes {
+      id
+      ... on MediaImage {
+        image {
+          url
+        }
+      }
+    }
+  }
+}

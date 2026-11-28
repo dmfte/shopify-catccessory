@@ -6,8 +6,7 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */
-{
+ */{
   "sections": {
     "theme_blocks_nc3irN": {
       "type": "theme_blocks",
@@ -96,8 +95,9 @@
                   "settings": {
                     "image": "shopify://shop_images/Banner.jpg",
                     "position": "right center",
-                    "overlay": "",
-                    "fixed": false
+                    "fixed": false,
+                    "prioritize": true,
+                    "show_mobile": false
                   },
                   "blocks": {}
                 },
@@ -111,7 +111,7 @@
                     "open_in_new_tab": false,
                     "object_fit": "cover",
                     "object_position": "center",
-                    "prioritize": false,
+                    "prioritize": true,
                     "show_desktop": true,
                     "show_mobile": true,
                     "width": "fill",
@@ -192,8 +192,8 @@
                         "corner_radius": 0,
                         "padding_top": 0,
                         "padding_bottom": 0,
-                        "padding_left": 48,
-                        "padding_right": -1,
+                        "padding_left": 0,
+                        "padding_right": 0,
                         "gap_mobile": 20,
                         "horizontal_alignment_mobile": "stretch",
                         "vertical_alignment_mobile": "top",
@@ -211,9 +211,8 @@
                           "type": "blk_richtext",
                           "name": "Richtext block",
                           "settings": {
-                            "richtext": "<p>WHISKER ATELIER</p>",
+                            "richtext": "<p>CATCCESSORY</p>",
                             "p_style": "eyebrow",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -239,7 +238,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -249,7 +249,6 @@
                           "settings": {
                             "richtext": "<h1>Comfort, Curated for Cats</h1>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -275,7 +274,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -285,7 +285,6 @@
                           "settings": {
                             "richtext": "<p>Conscious materials. Timeless design. Everything your cat needs, nothing they don't.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -311,7 +310,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -359,12 +359,9 @@
                               "name": "Cat button",
                               "settings": {
                                 "label": "SHOP NOW",
-                                "link": "",
+                                "link": "/collections/all",
                                 "open_in_new_tab": false,
-                                "width": "200px",
-                                "alignment": "left",
                                 "style": "primary",
-                                "font_size": 12,
                                 "animate_tail": true,
                                 "padding_top": 0,
                                 "padding_bottom": 0,
@@ -373,7 +370,10 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "width_unit": "px",
+                                "width_px": 200,
+                                "label_size": 16
                               },
                               "blocks": {}
                             },
@@ -382,12 +382,9 @@
                               "name": "Cat button 2",
                               "settings": {
                                 "label": "LEARN MORE",
-                                "link": "",
+                                "link": "/pages/meow-story",
                                 "open_in_new_tab": false,
-                                "width": "200px",
-                                "alignment": "center",
                                 "style": "primary",
-                                "font_size": 12,
                                 "animate_tail": true,
                                 "padding_top": 0,
                                 "padding_bottom": 0,
@@ -396,7 +393,10 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "width_unit": "px",
+                                "width_px": 200,
+                                "label_size": 16
                               },
                               "blocks": {}
                             }
@@ -475,6 +475,7 @@
       ],
       "name": "Super cat",
       "settings": {
+        "color_scheme": "scheme-1",
         "full_width": true
       }
     },
@@ -523,7 +524,6 @@
               "settings": {
                 "richtext": "<h3>BEST SELLERS</h3>",
                 "p_style": "paragraph",
-                "font_color": "#5a6e3c",
                 "font_size_p": 0,
                 "font_size_h1": 0,
                 "font_size_h2": 0,
@@ -549,7 +549,9 @@
                 "padding_top_mobile": 0,
                 "padding_bottom_mobile": 0,
                 "padding_left_mobile": 0,
-                "padding_right_mobile": 0
+                "padding_right_mobile": 0,
+                "text_color": "accent",
+                "heading_level": "h2"
               },
               "blocks": {}
             },
@@ -557,7 +559,6 @@
               "type": "blk_divider",
               "name": "Divider",
               "settings": {
-                "color": "",
                 "thickness": 2,
                 "style": "solid",
                 "width": "40px",
@@ -568,7 +569,8 @@
                 "padding_top_mobile": 0,
                 "padding_bottom_mobile": 0,
                 "padding_left_mobile": 0,
-                "padding_right_mobile": 0
+                "padding_right_mobile": 0,
+                "line_color": "border"
               },
               "blocks": {}
             },
@@ -732,6 +734,7 @@
       ],
       "name": "Best sellers",
       "settings": {
+        "color_scheme": "scheme-1",
         "full_width": false
       }
     },
@@ -804,7 +807,7 @@
                 "stack_mobile": true,
                 "reverse_mobile": false,
                 "gap_mobile": 24,
-                "horizontal_alignment_mobile": "stretch",
+                "horizontal_alignment_mobile": "space_between",
                 "vertical_alignment_mobile": "top",
                 "width_mobile": "custom",
                 "custom_width_mobile": "100%",
@@ -858,7 +861,6 @@
                       "settings": {
                         "richtext": "<h1>Our Philosophy: Curated. Conscious. Timeless.</h1>",
                         "p_style": "paragraph",
-                        "font_color": "#5a6e3c",
                         "font_size_p": 0,
                         "font_size_h1": 0,
                         "font_size_h2": 0,
@@ -884,7 +886,9 @@
                         "padding_top_mobile": 40,
                         "padding_bottom_mobile": 20,
                         "padding_left_mobile": 24,
-                        "padding_right_mobile": 24
+                        "padding_right_mobile": 24,
+                        "text_color": "accent",
+                        "heading_level": "h2"
                       },
                       "blocks": {}
                     }
@@ -935,7 +939,7 @@
                       "settings": {
                         "image": "shopify://shop_images/Cats_playing_with_accessories.jpg",
                         "image_mobile": "shopify://shop_images/Cats_playing_with_accessories.jpg",
-                        "alt": "Cats surrounded by curated Catcessory accessories in a cozy living room",
+                        "alt": "Cats surrounded by curated Catccessory accessories in a cozy living room",
                         "link": "",
                         "open_in_new_tab": false,
                         "object_fit": "cover",
@@ -960,7 +964,8 @@
                         "padding_top_mobile": 0,
                         "padding_bottom_mobile": 0,
                         "padding_left_mobile": 0,
-                        "padding_right_mobile": 0
+                        "padding_right_mobile": 0,
+                        "desktop_share": "half"
                       },
                       "blocks": {}
                     }
@@ -1083,7 +1088,6 @@
                               "settings": {
                                 "richtext": "<h2>Our Philosophy: Curated. Conscious. Timeless.</h2>",
                                 "p_style": "paragraph",
-                                "font_color": "#5a6e3c",
                                 "font_size_p": 0,
                                 "font_size_h1": 0,
                                 "font_size_h2": 0,
@@ -1109,7 +1113,8 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "text_color": "accent"
                               },
                               "blocks": {}
                             }
@@ -1122,9 +1127,8 @@
                           "type": "blk_richtext",
                           "name": "Paragraph 1",
                           "settings": {
-                            "richtext": "<p>At Catcessory, we believe that every detail of your feline friend’s life deserves to be exceptional. Our carefully curated collection of cat essentials is designed to blend seamlessly into your home while providing unmatched comfort and function.</p>",
+                            "richtext": "<p>At Catccessory, we believe that every detail of your feline friend’s life deserves to be exceptional. Our carefully curated collection of cat essentials is designed to blend seamlessly into your home while providing unmatched comfort and function.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -1150,7 +1154,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -1160,7 +1165,6 @@
                           "settings": {
                             "richtext": "<p>From thoughtfully crafted knitwear to artisan-grade scratching surfaces, each piece is a testament to our commitment to conscious sourcing and timeless design. We seek to elevate the everyday, turning essential items into artful accents that both you and your cat will cherish.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -1186,7 +1190,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -1197,10 +1202,7 @@
                             "label": "DISCOVER OUR STORY",
                             "link": "/pages/meow-story",
                             "open_in_new_tab": false,
-                            "width": "260px",
-                            "alignment": "left",
                             "style": "primary",
-                            "font_size": 12,
                             "animate_tail": true,
                             "padding_top": 0,
                             "padding_bottom": 0,
@@ -1209,7 +1211,10 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "width_unit": "px",
+                            "width_px": 260,
+                            "label_size": 16
                           },
                           "blocks": {}
                         }
@@ -1244,6 +1249,7 @@
       ],
       "name": "Our philosophy",
       "settings": {
+        "color_scheme": "scheme-1",
         "full_width": true
       }
     },
@@ -1316,7 +1322,7 @@
                 "stack_mobile": true,
                 "reverse_mobile": false,
                 "gap_mobile": 24,
-                "horizontal_alignment_mobile": "stretch",
+                "horizontal_alignment_mobile": "space_between",
                 "vertical_alignment_mobile": "top",
                 "width_mobile": "custom",
                 "custom_width_mobile": "100%",
@@ -1370,7 +1376,6 @@
                       "settings": {
                         "richtext": "<h1>Our Money-Back Guarantee</h1>",
                         "p_style": "paragraph",
-                        "font_color": "#5a6e3c",
                         "font_size_p": 0,
                         "font_size_h1": 0,
                         "font_size_h2": 0,
@@ -1396,7 +1401,9 @@
                         "padding_top_mobile": 40,
                         "padding_bottom_mobile": 20,
                         "padding_left_mobile": 24,
-                        "padding_right_mobile": 24
+                        "padding_right_mobile": 24,
+                        "text_color": "accent",
+                        "heading_level": "h2"
                       },
                       "blocks": {}
                     }
@@ -1519,7 +1526,6 @@
                               "settings": {
                                 "richtext": "<h2>Our Money-Back Guarantee</h2>",
                                 "p_style": "paragraph",
-                                "font_color": "#5a6e3c",
                                 "font_size_p": 0,
                                 "font_size_h1": 0,
                                 "font_size_h2": 0,
@@ -1545,7 +1551,8 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "text_color": "accent"
                               },
                               "blocks": {}
                             }
@@ -1560,7 +1567,6 @@
                           "settings": {
                             "richtext": "<p>We stand behind every stitch. If your cat isn't obsessed with their new gear, send it back within 30 days for a full refund — no questions asked.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -1586,7 +1592,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -1596,7 +1603,6 @@
                           "settings": {
                             "richtext": "<p>Quality you can trust, backed by a promise: shop with confidence knowing your satisfaction — and your cat's — is always guaranteed.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -1622,7 +1628,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -1631,12 +1638,9 @@
                           "name": "Cat button",
                           "settings": {
                             "label": "SHOP RISK-FREE",
-                            "link": "",
+                            "link": "/collections/all",
                             "open_in_new_tab": false,
-                            "width": "260px",
-                            "alignment": "left",
                             "style": "primary",
-                            "font_size": 12,
                             "animate_tail": true,
                             "padding_top": 0,
                             "padding_bottom": 0,
@@ -1645,7 +1649,10 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "width_unit": "px",
+                            "width_px": 260,
+                            "label_size": 16
                           },
                           "blocks": {}
                         }
@@ -1728,7 +1735,8 @@
                         "padding_top_mobile": 0,
                         "padding_bottom_mobile": 0,
                         "padding_left_mobile": 0,
-                        "padding_right_mobile": 0
+                        "padding_right_mobile": 0,
+                        "desktop_share": "half"
                       },
                       "blocks": {}
                     }
@@ -1755,6 +1763,7 @@
       ],
       "name": "Money back guarantee",
       "settings": {
+        "color_scheme": "scheme-1",
         "full_width": true
       }
     },
@@ -1827,7 +1836,7 @@
                 "stack_mobile": true,
                 "reverse_mobile": false,
                 "gap_mobile": 24,
-                "horizontal_alignment_mobile": "stretch",
+                "horizontal_alignment_mobile": "space_between",
                 "vertical_alignment_mobile": "top",
                 "width_mobile": "custom",
                 "custom_width_mobile": "100%",
@@ -1881,7 +1890,6 @@
                       "settings": {
                         "richtext": "<h1>Every Stitch Has a Story</h1>",
                         "p_style": "paragraph",
-                        "font_color": "#5a6e3c",
                         "font_size_p": 0,
                         "font_size_h1": 0,
                         "font_size_h2": 0,
@@ -1907,7 +1915,9 @@
                         "padding_top_mobile": 40,
                         "padding_bottom_mobile": 20,
                         "padding_left_mobile": 24,
-                        "padding_right_mobile": 24
+                        "padding_right_mobile": 24,
+                        "text_color": "accent",
+                        "heading_level": "h2"
                       },
                       "blocks": {}
                     }
@@ -1982,7 +1992,8 @@
                         "padding_top_mobile": 0,
                         "padding_bottom_mobile": 0,
                         "padding_left_mobile": 0,
-                        "padding_right_mobile": 0
+                        "padding_right_mobile": 0,
+                        "desktop_share": "half"
                       },
                       "blocks": {}
                     }
@@ -2105,7 +2116,6 @@
                               "settings": {
                                 "richtext": "<p>OUR STORY</p>",
                                 "p_style": "eyebrow",
-                                "font_color": "#5a6e3c",
                                 "font_size_p": 0,
                                 "font_size_h1": 0,
                                 "font_size_h2": 0,
@@ -2131,7 +2141,8 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "text_color": "accent"
                               },
                               "blocks": {}
                             },
@@ -2141,7 +2152,6 @@
                               "settings": {
                                 "richtext": "<h2>Every Stitch Has a Story</h2>",
                                 "p_style": "paragraph",
-                                "font_color": "#5a6e3c",
                                 "font_size_p": 0,
                                 "font_size_h1": 0,
                                 "font_size_h2": 0,
@@ -2167,7 +2177,8 @@
                                 "padding_top_mobile": 0,
                                 "padding_bottom_mobile": 0,
                                 "padding_left_mobile": 0,
-                                "padding_right_mobile": 0
+                                "padding_right_mobile": 0,
+                                "text_color": "accent"
                               },
                               "blocks": {}
                             }
@@ -2183,7 +2194,6 @@
                           "settings": {
                             "richtext": "<p>It started with one rescue cat, a sewing needle, and zero patience for anything scratchy or generic. Discover how Mochi's very particular standards became the heart of everything we make — from the first hand-sewn collar to the studio we call home today.</p>",
                             "p_style": "paragraph",
-                            "font_color": "#5a6e3c",
                             "font_size_p": 0,
                             "font_size_h1": 0,
                             "font_size_h2": 0,
@@ -2209,7 +2219,8 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "text_color": "accent"
                           },
                           "blocks": {}
                         },
@@ -2220,10 +2231,7 @@
                             "label": "READ OUR STORY",
                             "link": "/pages/meow-story",
                             "open_in_new_tab": false,
-                            "width": "260px",
-                            "alignment": "left",
                             "style": "primary",
-                            "font_size": 12,
                             "animate_tail": true,
                             "padding_top": 0,
                             "padding_bottom": 0,
@@ -2232,7 +2240,10 @@
                             "padding_top_mobile": 0,
                             "padding_bottom_mobile": 0,
                             "padding_left_mobile": 0,
-                            "padding_right_mobile": 0
+                            "padding_right_mobile": 0,
+                            "width_unit": "px",
+                            "width_px": 260,
+                            "label_size": 16
                           },
                           "blocks": {}
                         }
@@ -2266,6 +2277,467 @@
       ],
       "name": "Our Meow Story",
       "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "home-collections": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Shop by collection",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 64,
+            "padding_bottom": 64,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 32,
+                "gap_mobile": 24,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-col",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 12,
+                    "gap_mobile": 10,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_richtext",
+                      "name": "Title",
+                      "settings": {
+                        "richtext": "<h2>Shop by collection</h2>",
+                        "text_color": "accent",
+                        "font_size_h2": 36,
+                        "font_size_h2_mobile": 30
+                      }
+                    },
+                    "line": {
+                      "type": "blk_divider",
+                      "name": "Accent line",
+                      "settings": {
+                        "width": "40px",
+                        "thickness": 2,
+                        "line_color": "accent"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "line"
+                  ]
+                },
+                "cards": {
+                  "type": "blk_flex-row",
+                  "name": "Collections",
+                  "settings": {
+                    "gap": 24,
+                    "gap_mobile": 24,
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%"
+                  },
+                  "blocks": {
+                    "c1": {
+                      "type": "blk_collection-card",
+                      "name": "Collection 1",
+                      "settings": {
+                        "collection": "beds"
+                      }
+                    },
+                    "c2": {
+                      "type": "blk_collection-card",
+                      "name": "Collection 2",
+                      "settings": {
+                        "collection": "wearables"
+                      }
+                    },
+                    "c3": {
+                      "type": "blk_collection-card",
+                      "name": "Collection 3",
+                      "settings": {
+                        "collection": "play-and-scratch"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "c1",
+                    "c2",
+                    "c3"
+                  ]
+                }
+              },
+              "block_order": [
+                "head",
+                "cards"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Shop by collection",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      },
+      "disabled": true
+    },
+    "home-testimonials": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Testimonials",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-2",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "list": {
+                  "type": "blk_metaobject-list",
+                  "name": "Testimonials",
+                  "settings": {
+                    "metaobject_type": "testimonial",
+                    "layout": "quotes",
+                    "eyebrow": "Kind words",
+                    "heading": "What cat people say",
+                    "title_field": "author",
+                    "text_field": "quote",
+                    "meta_fields": "detail",
+                    "image_field": "image",
+                    "rating_field": "rating",
+                    "sort_field": "position",
+                    "limit": 3,
+                    "columns": 3,
+                    "gap": 48,
+                    "gap_mobile": 40,
+                    "padding_top": 72,
+                    "padding_bottom": 72,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 48,
+                    "padding_bottom_mobile": 48,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "list"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Testimonials",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "home-blog": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "From the blog",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 72,
+            "padding_bottom": 72,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 32,
+                "gap_mobile": 24,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "head": {
+                  "type": "blk_flex-row",
+                  "name": "Heading",
+                  "settings": {
+                    "gap": 24,
+                    "gap_mobile": 12,
+                    "vertical_alignment": "bottom",
+                    "width": "custom",
+                    "custom_width": "100%",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%"
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "blk_flex-col",
+                      "name": "Title",
+                      "settings": {
+                        "width": "fill",
+                        "gap": 10,
+                        "gap_mobile": 8,
+                        "width_mobile": "custom",
+                        "custom_width_mobile": "100%",
+                        "vertical_alignment": "top",
+                        "horizontal_alignment": "left"
+                      },
+                      "blocks": {
+                        "eyebrow": {
+                          "type": "blk_richtext",
+                          "name": "Eyebrow",
+                          "settings": {
+                            "richtext": "<p>From the blog</p>",
+                            "p_style": "eyebrow",
+                            "text_color": "accent"
+                          }
+                        },
+                        "title": {
+                          "type": "blk_richtext",
+                          "name": "Title",
+                          "settings": {
+                            "richtext": "<h2>Good reads for cat people</h2>",
+                            "text_color": "accent",
+                            "font_size_h2": 36,
+                            "font_size_h2_mobile": 30
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "eyebrow",
+                        "title"
+                      ]
+                    },
+                    "link": {
+                      "type": "blk_button",
+                      "name": "All articles",
+                      "settings": {
+                        "label": "See all articles",
+                        "link": "/pages/blog-hub",
+                        "style": "link",
+                        "icon": "arrow-right"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title",
+                    "link"
+                  ]
+                },
+                "articles": {
+                  "type": "blk_blog-carousel",
+                  "name": "Articles",
+                  "settings": {
+                    "blog": "feline-psychology",
+                    "article_limit": 6,
+                    "columns": 3,
+                    "columns_gap": 24,
+                    "carousel_label": "From the blog",
+                    "heading_level": "h3",
+                    "show_excerpt": false,
+                    "show_author": false
+                  }
+                }
+              },
+              "block_order": [
+                "head",
+                "articles"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "From the blog",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "home-ugc": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Customer photos",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "inherit_color_scheme": false,
+            "color_scheme": "scheme-3",
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "list": {
+                  "type": "blk_metaobject-list",
+                  "name": "Customer photos",
+                  "settings": {
+                    "metaobject_type": "customer_photo",
+                    "layout": "images",
+                    "eyebrow": "Seen in the wild",
+                    "heading": "Cats in Catccessory",
+                    "title_field": "caption",
+                    "image_field": "image",
+                    "link_field": "link",
+                    "sort_field": "position",
+                    "limit": 8,
+                    "columns": 4,
+                    "columns_mobile": 2,
+                    "gap": 16,
+                    "gap_mobile": 12,
+                    "image_ratio": "1 / 1",
+                    "image_radius": 4,
+                    "padding_top": 72,
+                    "padding_bottom": 72,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 48,
+                    "padding_bottom_mobile": 48,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "list"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Customer photos",
+      "settings": {
+        "color_scheme": "scheme-1",
         "full_width": true
       }
     }
@@ -2275,6 +2747,10 @@
     "theme_blocks_K9BjM9",
     "theme_blocks_dUgdQp",
     "theme_blocks_Gd4Rnt1",
-    "theme_blocks_Ms7rYq2"
+    "theme_blocks_Ms7rYq2",
+    "home-collections",
+    "home-testimonials",
+    "home-blog",
+    "home-ugc"
   ]
 }

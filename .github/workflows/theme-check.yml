@@ -1,0 +1,23 @@
+name: Theme Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  theme-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run theme check
+        run: npx --yes @shopify/cli@4.8.2 theme check --path . --fail-level error --no-color
+        env:
+          SHOPIFY_CLI_NO_ANALYTICS: "1"

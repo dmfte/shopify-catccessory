@@ -89,9 +89,176 @@
         "padding-block-start": 40,
         "padding-block-end": 80
       }
+    },
+    "article-time": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Reading time",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "time": {
+                  "type": "blk_metafield",
+                  "name": "Reading time",
+                  "settings": {
+                    "resource": "article",
+                    "metafield": "custom.reading_time",
+                    "suffix": " min read",
+                    "fallback": "reading_time",
+                    "text_size": 15,
+                    "padding_top": 24,
+                    "padding_bottom": 0,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 16,
+                    "padding_bottom_mobile": 0,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "time"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Reading time",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "article-products": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Related products",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "products": {
+                  "type": "blk_product-references",
+                  "name": "Related products",
+                  "settings": {
+                    "resource": "article",
+                    "metafield": "custom.related_products",
+                    "heading": "Shop the story",
+                    "padding_top": 48,
+                    "padding_bottom": 72,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 32,
+                    "padding_bottom_mobile": 48,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  },
+                  "blocks": {
+                    "product-card": {
+                      "type": "blk_product-card",
+                      "name": "Card",
+                      "settings": {
+                        "clickable": true,
+                        "heading_level": "h3"
+                      },
+                      "static": true
+                    }
+                  }
+                }
+              },
+              "block_order": [
+                "products"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Related products",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
     }
   },
   "order": [
-    "section"
+    "article-time",
+    "section",
+    "article-products"
   ]
 }

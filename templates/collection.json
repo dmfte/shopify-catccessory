@@ -224,10 +224,165 @@
         "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "collection-banner": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Collection banner",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "banner": {
+                  "type": "blk_metafield",
+                  "name": "Banner",
+                  "settings": {
+                    "resource": "collection",
+                    "metafield": "custom.banner",
+                    "image_max_height": 400,
+                    "image_radius": 4,
+                    "padding_top": 24,
+                    "padding_bottom": 0,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 16,
+                    "padding_bottom_mobile": 0,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "banner"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Collection banner",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    },
+    "collection-copy": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Collection copy",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "copy": {
+                  "type": "blk_metafield",
+                  "name": "SEO copy",
+                  "settings": {
+                    "resource": "collection",
+                    "metafield": "custom.seo_copy",
+                    "max_width": 800,
+                    "padding_top": 0,
+                    "padding_bottom": 72,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 48,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "copy"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Collection copy",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
     }
   },
   "order": [
+    "collection-banner",
     "section",
-    "main"
+    "main",
+    "collection-copy"
   ]
 }

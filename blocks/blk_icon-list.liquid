@@ -1,0 +1,395 @@
+{% doc %}
+  Icon or numbered list: trust bullets, contact details, steps. The parent owns the marker style and
+  layout, so every row matches; each child blk_icon-list-item is a real list item.
+  Numbers come from CSS counters and follow the block order.
+{% enddoc %}
+
+{% liquid
+  assign marker = block.settings.marker
+  assign is_number = false
+  if marker contains 'number'
+    assign is_number = true
+  endif
+  assign tag = 'ul'
+  if is_number
+    assign tag = 'ol'
+  endif
+  assign aria_label = block.settings.aria_label | strip
+
+  case block.settings.text_color
+    when 'accent'
+      assign text_color = 'var(--color-primary-button-background)'
+    when 'heading'
+      assign text_color = 'var(--color-foreground-heading)'
+    else
+      assign text_color = 'var(--color-foreground)'
+  endcase
+%}
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+  #shopify-block-{{ block.id }} {
+    box-sizing: border-box;
+    width: 100%;
+    --ilist-columns: {{ block.settings.columns }};
+    --ilist-gap: {{ block.settings.gap }}px;
+    --ilist-gap-mobile: {{ block.settings.gap_mobile }}px;
+    --ilist-marker-gap: {{ block.settings.marker_gap }}px;
+    --ilist-marker-size: {{ block.settings.marker_size }}px;
+    --blk-icon-size: {{ block.settings.icon_size }}px;
+    --ilist-text-size: {{ block.settings.text_size }}px;
+    --ilist-title-size: {{ block.settings.title_size }}px;
+    --ilist-color: {{ text_color }};
+  }
+{% endstyle %}
+<{{ tag }}
+  class="blk-ilist blk-ilist--{{ marker }} blk-ilist--{{ block.settings.item_layout }}{% if is_number %} blk-ilist--numbered{% endif %}"
+  role="list"
+  {% if aria_label != blank %}
+    aria-label="{{ aria_label | escape }}"
+  {% endif %}
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</{{ tag }}>
+
+{% stylesheet %}
+  .blk-ilist {
+    display: grid;
+    grid-template-columns: repeat(var(--ilist-columns, 1), minmax(0, 1fr));
+    gap: var(--ilist-gap, 14px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: ilist;
+
+    @media screen and (max-width: 749px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ilist-gap-mobile, 14px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blk.names.icon_list",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.style"
+    },
+    {
+      "type": "select",
+      "id": "marker",
+      "label": "t:blk.settings.marker",
+      "options": [
+        { "value": "icon", "label": "t:blk.options.icon" },
+        { "value": "icon-tint", "label": "t:blk.options.icon_in_a_tinted_circle" },
+        { "value": "icon-filled", "label": "t:blk.options.icon_in_a_filled_circle" },
+        { "value": "icon-outline", "label": "t:blk.options.icon_in_an_outlined_circle" },
+        { "value": "number-filled", "label": "t:blk.options.number_in_a_filled_circle" },
+        { "value": "number-outline", "label": "t:blk.options.number_in_an_outlined_circle" },
+        { "value": "number-plain", "label": "t:blk.options.plain_number_01" }
+      ],
+      "default": "icon"
+    },
+    {
+      "type": "select",
+      "id": "item_layout",
+      "label": "t:blk.settings.marker_position",
+      "options": [
+        { "value": "beside", "label": "t:blk.options.beside_the_text" },
+        { "value": "above", "label": "t:blk.options.above_the_text" }
+      ],
+      "default": "beside",
+      "info": "t:blk.info.always_beside_the_text_on_mobile"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "t:blk.settings.icon_size",
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "marker_size",
+      "label": "t:blk.settings.circle_size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "marker_gap",
+      "label": "t:blk.settings.gap_between_marker_and_text",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "t:blk.settings.text_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "t:blk.settings.title_size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "t:blk.settings.text_color",
+      "options": [
+        { "value": "accent", "label": "t:blk.options.accent" },
+        { "value": "text", "label": "t:blk.options.text" },
+        { "value": "heading", "label": "t:blk.options.heading" }
+      ],
+      "default": "text",
+      "info": "t:blk.info.taken_from_the_color_scheme_accent_is_the_sc"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.semantics"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "t:blk.settings.accessible_name",
+      "info": "t:blk.info.read_by_screen_readers_only_name_the_list_wh"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:blk.settings.columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "blk_icon-list-item" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.icon_list",
+      "category": "t:blk.categories.custom_blocks",
+      "blocks": [
+        { "type": "blk_icon-list-item" },
+        { "type": "blk_icon-list-item" },
+        { "type": "blk_icon-list-item" }
+      ]
+    }
+  ]
+}
+{% endschema %}

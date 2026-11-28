@@ -1,14 +1,31 @@
+{% doc %}
+  Responsive image with separate desktop and mobile sources. A breakpoint without an image, or hidden
+  by the visibility settings, is served a blank pixel so nothing is downloaded for it.
+  Alt text is either written, inherited from the file, or explicitly switched off with "Decorative".
+{% enddoc %}
+
 {% liquid
   assign image = block.settings.image
   assign image_mobile = block.settings.image_mobile
-  assign alt = block.settings.alt
+  assign base_image = image | default: image_mobile
+
+  assign alt = block.settings.alt | strip
   if alt == blank
-    assign alt = image.alt | default: ''
+    assign alt = base_image.alt
+  endif
+  assign decorative = false
+  if block.settings.decorative and block.settings.link == blank
+    assign decorative = true
+    assign alt = ''
+  endif
+  assign alt_missing = false
+  if request.design_mode and base_image != blank and alt == blank and decorative == false
+    assign alt_missing = true
   endif
 
   assign widths = '240, 352, 832, 1200, 1600, 1920, 2560, 3840'
   assign widths_list = widths | split: ', '
-  assign sizes = 'auto, (min-width: 750px) 100vw, 100vw'
+  assign blank_pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
   assign custom_width = block.settings.custom_width | strip
   assign width_check = custom_width | plus: 0 | append: ''
@@ -76,15 +93,44 @@
     assign min_width_mobile = min_width
   endif
 
-  assign display_desktop = 'block'
-  if block.settings.show_desktop == false
-    assign display_desktop = 'none'
+  assign show_desktop = block.settings.show_desktop
+  if image == blank and image_mobile != blank
+    assign show_desktop = false
+  endif
+  assign show_mobile = block.settings.show_mobile
+
+  case block.settings.desktop_share
+    when 'half'
+      assign sizes_desktop = '50vw'
+    when 'third'
+      assign sizes_desktop = '34vw'
+    when 'quarter'
+      assign sizes_desktop = '25vw'
+    else
+      assign sizes_desktop = '100vw'
+      if block.settings.width == 'custom'
+        unless custom_width contains 'calc' or custom_width contains 'auto'
+          assign sizes_desktop = custom_width | replace: '%', 'vw'
+        endunless
+      endif
+      if max_width contains 'px'
+        unless max_width contains 'calc'
+          assign sizes_desktop = 'min(' | append: sizes_desktop | append: ', ' | append: max_width | append: ')'
+        endunless
+      endif
+  endcase
+
+  assign sizes_mobile = '100vw'
+  if width_mobile == 'custom'
+    unless custom_width_mobile contains 'calc' or custom_width_mobile contains 'auto'
+      assign sizes_mobile = custom_width_mobile | replace: '%', 'vw'
+    endunless
   endif
 
-  assign display_mobile = 'block'
-  if block.settings.show_mobile == false
-    assign display_mobile = 'none'
-  endif
+  assign sizes = '(min-width: 750px) ' | append: sizes_desktop | append: ', ' | append: sizes_mobile
+  unless block.settings.prioritize
+    assign sizes = 'auto, ' | append: sizes
+  endunless
 
   if block.settings.prioritize
     assign loading_value = 'eager'
@@ -108,14 +154,15 @@
   {% assign mobile_srcset = mobile_srcset | strip %}
 {% endif %}
 {% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
   #shopify-block-{{ block.id }} {
-    display: {{ display_desktop }};
+    {%- unless show_desktop %}
+    display: none;
+    {%- endunless %}
     max-width: {{ max_width }};
     min-width: {{ min_width }};
     min-height: {% if block.settings.min_height > 0 %}{{ block.settings.min_height }}px{% elsif show_placeholder %}150px{% else %}auto{% endif %};
-    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px;
-    border-radius: {{ block.settings.corner_radius }}px;
-    overflow: hidden;
     {%- case block.settings.width %}
       {%- when 'fill' %}
     width: 100%;
@@ -126,33 +173,23 @@
     outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
     outline-offset: -2px;
     {%- endif %}
-  }
-
-  #shopify-block-{{ block.id }} > a,
-  #shopify-block-{{ block.id }} > picture {
-    display: block;
-    width: 100%;
-    {%- if block.settings.min_height > 0 %}
-    height: 100%;
-    {%- endif %}
-  }
-
-  #shopify-block-{{ block.id }} img {
-    display: block;
-    width: 100%;
-    {%- if block.settings.min_height > 0 %}
-    height: 100%;
-    {%- endif %}
-    object-fit: {{ block.settings.object_fit }};
-    object-position: {{ block.settings.object_position }};
+    --blk-image-fit: {{ block.settings.object_fit }};
+    --blk-image-position: {{ block.settings.object_position }};
+    --blk-image-radius: {{ block.settings.corner_radius }}px;
+    --blk-image-height: {% if block.settings.min_height > 0 %}100%{% else %}auto{% endif %};
+    --blk-image-min: {{ block.settings.min_height | default: 0 }}px;
   }
 
   @media screen and (max-width: 749px) {
     #shopify-block-{{ block.id }} {
-      display: {{ display_mobile }};
+      display: {% if show_mobile %}block{% else %}none{% endif %};
       max-width: {{ max_width_mobile }};
       min-width: {{ min_width_mobile }};
-      padding: {{ block.settings.padding_top_mobile }}px {{ block.settings.padding_right_mobile }}px {{ block.settings.padding_bottom_mobile }}px {{ block.settings.padding_left_mobile }}px;
+      {%- if block.settings.min_height_mobile > 0 %}
+      min-height: {{ block.settings.min_height_mobile }}px;
+      --blk-image-height: 100%;
+      --blk-image-min: {{ block.settings.min_height_mobile }}px;
+      {%- endif %}
       {%- case width_mobile %}
         {%- when 'fill' %}
       width: 100%;
@@ -162,205 +199,239 @@
     }
   }
 {% endstyle %}
-{% if image or image_mobile %}
+{% if base_image != blank %}
+{%- capture picture_html -%}
+  {% unless show_desktop %}
+    <source media="(min-width: 750px)" srcset="{{ blank_pixel }}">
+  {% endunless %}
+  {% if show_mobile == false %}
+    <source media="(max-width: 749px)" srcset="{{ blank_pixel }}">
+  {% elsif image and image_mobile %}
+    <source
+      media="(max-width: 749px)"
+      srcset="{{ mobile_srcset }}"
+      sizes="{{ sizes }}"
+      width="{{ image_mobile.width }}"
+      height="{{ image_mobile.height }}"
+    >
+  {% endif %}
+  {{
+    base_image
+    | image_url: width: 3840
+    | image_tag:
+      width: base_image.width,
+      height: base_image.height,
+      widths: widths,
+      sizes: sizes,
+      alt: alt,
+      loading: loading_value,
+      fetchpriority: fetchpriority_value
+  }}
+{%- endcapture -%}
   {% if block.settings.link != blank %}
     <a
+      class="blk-image blk-focus"
       href="{{ block.settings.link }}"
-      {% if block.settings.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}
+      {% if block.settings.open_in_new_tab %}
+        target="_blank" rel="noopener"
+      {% endif %}
       {{ block.shopify_attributes }}
     >
-      <picture>
-        {% if image_mobile %}
-          <source media="(max-width: 749px)" srcset="{{ mobile_srcset }}" sizes="{{ sizes }}">
-        {% endif %}
-        {% if image %}
-          {{
-            image
-            | image_url: width: 3840
-            | image_tag:
-              width: image.width,
-              height: image.height,
-              widths: widths,
-              sizes: sizes,
-              alt: alt,
-              loading: loading_value,
-              fetchpriority: fetchpriority_value
-          }}
-        {% else %}
-          <img alt="{{ alt }}" loading="{{ loading_value }}">
-        {% endif %}
-      </picture>
+      <picture class="blk-image__picture">{{ picture_html }}</picture>
+      {%- if block.settings.open_in_new_tab -%}
+        <span class="visually-hidden">{{ 'accessibility.new_window' | t }}</span>
+      {%- endif -%}
     </a>
   {% else %}
-    <picture {{ block.shopify_attributes }}>
-      {% if image_mobile %}
-        <source media="(max-width: 749px)" srcset="{{ mobile_srcset }}" sizes="{{ sizes }}">
-      {% endif %}
-      {% if image %}
-        {{
-          image
-          | image_url: width: 3840
-          | image_tag:
-            width: image.width,
-            height: image.height,
-            widths: widths,
-            sizes: sizes,
-            alt: alt,
-            loading: loading_value,
-            fetchpriority: fetchpriority_value
-        }}
-      {% else %}
-        <img alt="{{ alt }}" loading="{{ loading_value }}">
-      {% endif %}
-    </picture>
+    <picture class="blk-image blk-image__picture" {{ block.shopify_attributes }}>{{ picture_html }}</picture>
+  {% endif %}
+  {% if alt_missing %}
+    <span class="blk-image__hint">{{ 'blk.placeholders.alt_missing' | t }}</span>
   {% endif %}
 {% endif %}
 
+{% stylesheet %}
+  .blk-image,
+  .blk-image__picture {
+    display: block;
+    width: 100%;
+    height: var(--blk-image-height);
+    border-radius: var(--blk-image-radius);
+  }
+
+  /* Rounding is clipped here, not on the wrapper, so the link's focus ring stays visible */
+  .blk-image__picture {
+    overflow: hidden;
+
+    & img {
+      display: block;
+      width: 100%;
+      height: var(--blk-image-height);
+      min-height: var(--blk-image-min, 0);
+      object-fit: var(--blk-image-fit);
+      object-position: var(--blk-image-position);
+    }
+  }
+
+  .blk-image__hint {
+    display: block;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--color-error);
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
-  "name": "Image",
+  "name": "t:blk.names.image",
   "settings": [
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Image",
-      "info": "Shown on desktop. Leave empty to hide the image on desktop"
+      "label": "t:blk.settings.image",
+      "info": "t:blk.info.shown_on_desktop_and_on_mobile_too_when_no_m"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
-      "label": "Image (mobile)",
-      "info": "Shown on small screens. This is independent of the desktop image and does not fall back to it — add the same image here too if you want it to match"
+      "label": "t:blk.settings.image_mobile",
+      "info": "t:blk.info.replaces_the_image_on_small_screens_set_only"
+    },
+    {
+      "type": "checkbox",
+      "id": "decorative",
+      "label": "t:blk.settings.decorative_image",
+      "default": false,
+      "info": "t:blk.info.hides_the_image_from_screen_readers_ignored"
     },
     {
       "type": "text",
       "id": "alt",
-      "label": "Alt text",
-      "info": "Leave empty to use the image's own alt text, or none if decorative"
+      "label": "t:blk.settings.alt_text",
+      "info": "t:blk.info.describe_what_the_image_shows_leave_empty_to",
+      "visible_if": "{{ block.settings.decorative == false }}"
     },
     {
       "type": "header",
-      "content": "Link"
+      "content": "t:blk.content.link"
     },
     {
       "type": "url",
       "id": "link",
-      "label": "Link"
+      "label": "t:blk.settings.link"
     },
     {
       "type": "checkbox",
       "id": "open_in_new_tab",
-      "label": "Open link in new tab",
+      "label": "t:blk.settings.open_link_in_new_tab",
       "default": false,
       "visible_if": "{{ block.settings.link != blank }}"
     },
     {
       "type": "header",
-      "content": "Image settings"
+      "content": "t:blk.content.image_settings"
     },
     {
       "type": "select",
       "id": "object_fit",
-      "label": "Fit",
+      "label": "t:blk.settings.fit",
       "options": [
-        { "value": "cover", "label": "Cover" },
-        { "value": "contain", "label": "Contain" }
+        { "value": "cover", "label": "t:blk.options.cover" },
+        { "value": "contain", "label": "t:blk.options.contain" }
       ],
       "default": "cover",
-      "info": "Contain may leave empty space when a minimum height is set"
+      "info": "t:blk.info.contain_may_leave_empty_space_when_a_minimum"
     },
     {
       "type": "select",
       "id": "object_position",
-      "label": "Image position",
+      "label": "t:blk.settings.image_position",
       "options": [
-        { "value": "left top", "label": "Top left" },
-        { "value": "center top", "label": "Top center" },
-        { "value": "right top", "label": "Top right" },
-        { "value": "left center", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right center", "label": "Right" },
-        { "value": "left bottom", "label": "Bottom left" },
-        { "value": "center bottom", "label": "Bottom center" },
-        { "value": "right bottom", "label": "Bottom right" }
+        { "value": "left top", "label": "t:blk.options.top_left" },
+        { "value": "center top", "label": "t:blk.options.top_center" },
+        { "value": "right top", "label": "t:blk.options.top_right" },
+        { "value": "left center", "label": "t:blk.options.left" },
+        { "value": "center", "label": "t:blk.options.center" },
+        { "value": "right center", "label": "t:blk.options.right" },
+        { "value": "left bottom", "label": "t:blk.options.bottom_left" },
+        { "value": "center bottom", "label": "t:blk.options.bottom_center" },
+        { "value": "right bottom", "label": "t:blk.options.bottom_right" }
       ],
       "default": "center",
-      "info": "Which part of the image stays visible when it gets cropped"
+      "info": "t:blk.info.which_part_of_the_image_stays_visible_when_i"
     },
     {
       "type": "checkbox",
       "id": "prioritize",
-      "label": "Prioritize loading",
+      "label": "t:blk.settings.prioritize_loading",
       "default": false,
-      "info": "Turn on for images visible without scrolling, such as above-the-fold banners. Leave off for images further down the page so they load lazily"
+      "info": "t:blk.info.turn_on_for_images_visible_without_scrolling"
     },
     {
       "type": "header",
-      "content": "Visibility"
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
     },
     {
       "type": "checkbox",
       "id": "show_desktop",
-      "label": "Show on desktop",
+      "label": "t:blk.settings.show_on_desktop",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_mobile",
-      "label": "Show on mobile",
+      "label": "t:blk.settings.show_on_mobile",
       "default": true
     },
     {
       "type": "header",
-      "content": "Desktop settings"
+      "content": "t:blk.content.border"
     },
     {
       "type": "select",
-      "id": "width",
-      "label": "Width",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
       "options": [
-        { "value": "fill", "label": "Fill available space" },
-        { "value": "fit", "label": "Fit content" },
-        { "value": "custom", "label": "Custom" }
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
       ],
-      "default": "fill",
-      "info": "How this image shares space when placed inside a row or column"
-    },
-    {
-      "type": "text",
-      "id": "custom_width",
-      "label": "Custom width",
-      "default": "100%",
-      "info": "Any CSS size: 50%, 300px, 40vw, calc(100% - 40px). Plain numbers are treated as %",
-      "visible_if": "{{ block.settings.width == 'custom' }}"
-    },
-    {
-      "type": "text",
-      "id": "max_width",
-      "label": "Max width",
-      "info": "Any CSS size: 600px, 80vw, calc(100% - 40px). Plain numbers are treated as %. Leave empty for no limit"
-    },
-    {
-      "type": "text",
-      "id": "min_width",
-      "label": "Min width",
-      "info": "Any CSS size: 200px, 20vw. Plain numbers are treated as %. Leave empty for no minimum"
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
     },
     {
       "type": "range",
-      "id": "min_height",
-      "label": "Minimum height",
-      "min": 0,
-      "max": 800,
-      "step": 20,
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
       "unit": "px",
-      "default": 0,
-      "info": "0 means automatic (the image's natural height). When set, the image is cropped/fitted to this height using the Fit setting above"
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
     },
     {
       "type": "range",
       "id": "corner_radius",
-      "label": "Corner radius",
+      "label": "t:blk.settings.corner_radius",
       "min": 0,
       "max": 50,
       "step": 2,
@@ -369,102 +440,207 @@
     },
     {
       "type": "header",
-      "content": "Paddings",
-      "info": "In pixels"
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:blk.settings.width",
+      "options": [
+        { "value": "fill", "label": "t:blk.options.fill_available_space" },
+        { "value": "fit", "label": "t:blk.options.fit_content" },
+        { "value": "custom", "label": "t:blk.options.custom" }
+      ],
+      "default": "fill",
+      "info": "t:blk.info.how_this_image_shares_space_when_placed_insi"
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:blk.settings.custom_width",
+      "default": "100%",
+      "info": "t:blk.info.any_css_size_50_300px_40vw_calc_100_40px_pla",
+      "visible_if": "{{ block.settings.width == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "max_width",
+      "label": "t:blk.settings.max_width",
+      "info": "t:blk.info.any_css_size_600px_80vw_calc_100_40px_plain"
+    },
+    {
+      "type": "text",
+      "id": "min_width",
+      "label": "t:blk.settings.min_width",
+      "info": "t:blk.info.any_css_size_200px_20vw_plain_numbers_are_tr"
+    },
+    {
+      "type": "select",
+      "id": "desktop_share",
+      "label": "t:blk.settings.share_of_the_screen_on_desktop",
+      "options": [
+        { "value": "auto", "label": "t:blk.options.from_the_width_setting" },
+        { "value": "half", "label": "t:blk.options.half" },
+        { "value": "third", "label": "t:blk.options.a_third" },
+        { "value": "quarter", "label": "t:blk.options.a_quarter" }
+      ],
+      "default": "auto",
+      "info": "t:blk.info.set_it_when_the_image_sits_in_a_column_so_br"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "t:blk.settings.minimum_height",
+      "min": 0,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 0,
+      "info": "t:blk.info.0_means_automatic_the_image_s_natural_height"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
     },
     {
       "type": "number",
       "id": "padding_top",
-      "label": "Padding top",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_bottom",
-      "label": "Padding bottom",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_left",
-      "label": "Padding left",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_right",
-      "label": "Padding right",
+      "label": "t:blk.settings.padding_right",
       "default": 0
     },
     {
       "type": "header",
-      "content": "Mobile settings"
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
     },
     {
       "type": "select",
       "id": "width_mobile",
-      "label": "Width",
+      "label": "t:blk.settings.width",
       "options": [
-        { "value": "default", "label": "Same as desktop" },
-        { "value": "fill", "label": "Fill available space" },
-        { "value": "fit", "label": "Fit content" },
-        { "value": "custom", "label": "Custom" }
+        { "value": "default", "label": "t:blk.options.same_as_desktop" },
+        { "value": "fill", "label": "t:blk.options.fill_available_space" },
+        { "value": "fit", "label": "t:blk.options.fit_content" },
+        { "value": "custom", "label": "t:blk.options.custom" }
       ],
       "default": "default"
     },
     {
       "type": "text",
       "id": "custom_width_mobile",
-      "label": "Custom width",
-      "info": "Any CSS size: 50%, 300px, 40vw, calc(100% - 40px). Plain numbers are treated as %. Leave empty to use the desktop custom width",
+      "label": "t:blk.settings.custom_width",
+      "info": "t:blk.info.any_css_size_50_300px_40vw_calc_100_40px_pla_2",
       "visible_if": "{{ block.settings.width_mobile == 'custom' }}"
     },
     {
       "type": "text",
       "id": "max_width_mobile",
-      "label": "Max width",
-      "info": "Any CSS size: 600px, 80vw. Plain numbers are treated as %. Leave empty to use the same max-width as desktop"
+      "label": "t:blk.settings.max_width",
+      "info": "t:blk.info.any_css_size_600px_80vw_plain_numbers_are_tr"
     },
     {
       "type": "text",
       "id": "min_width_mobile",
-      "label": "Min width",
-      "info": "Any CSS size: 200px, 20vw. Plain numbers are treated as %. Leave empty to use the same min-width as desktop"
+      "label": "t:blk.settings.min_width",
+      "info": "t:blk.info.any_css_size_200px_20vw_plain_numbers_are_tr_2"
+    },
+    {
+      "type": "range",
+      "id": "min_height_mobile",
+      "label": "t:blk.settings.minimum_height",
+      "min": 0,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 0,
+      "info": "t:blk.info.0_uses_the_desktop_height"
     },
     {
       "type": "header",
-      "content": "Paddings",
-      "info": "In pixels"
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
     },
     {
       "type": "number",
       "id": "padding_top_mobile",
-      "label": "Padding top",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_bottom_mobile",
-      "label": "Padding bottom",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_left_mobile",
-      "label": "Padding left",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
       "type": "number",
       "id": "padding_right_mobile",
-      "label": "Padding right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
       "default": 0
     }
   ],
   "presets": [
     {
-      "name": "Image",
-      "category": "Custom blocks"
+      "name": "t:blk.names.image",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

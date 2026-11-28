@@ -1,0 +1,293 @@
+{% doc %}
+  Star rating from the standard `reviews.rating` and `reviews.rating_count` product metafields. The value
+  is written as text; the stars are decorative. Renders nothing without reviews.
+{% enddoc %}
+
+{% liquid
+  assign product = block.settings.product | default: closest.product
+  assign rating_value = product.metafields.reviews.rating.value
+  assign rating = rating_value.rating
+  assign rating_max = rating_value.scale_max | default: 5
+  assign count = product.metafields.reviews.rating_count.value | default: 0
+%}
+{% if rating != blank %}
+  {% style %}
+    {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+    #shopify-block-{{ block.id }} {
+      --stars-size: {{ block.settings.star_size }}px;
+      --rating-size: {{ block.settings.text_size }}px;
+    }
+  {% endstyle %}
+  {%- capture rating_text -%}
+    <span class="visually-hidden">{{ 'blk.rating.label' | t: rating: rating, max: rating_max }}</span>
+    {%- if block.settings.show_value -%}
+      <span aria-hidden="true">{{ rating }}</span>
+    {%- endif -%}
+    {%- if block.settings.show_count and count > 0 -%}
+      <span>{{ 'blk.rating.count' | t: count: count }}</span>
+    {%- endif -%}
+  {%- endcapture -%}
+  {% if block.settings.link != blank %}
+    <a class="blk-rating blk-focus" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+      {% render 'blk_stars', rating: rating, scale_max: rating_max %}
+      {{ rating_text }}
+    </a>
+  {% else %}
+    <div class="blk-rating" {{ block.shopify_attributes }}>
+      {% render 'blk_stars', rating: rating, scale_max: rating_max %}
+      {{ rating_text }}
+    </div>
+  {% endif %}
+{% elsif request.design_mode %}
+  <div class="blk-empty" {{ block.shopify_attributes }}>{{ 'blk.placeholders.no_rating' | t }}</div>
+{% endif %}
+
+{% stylesheet %}
+  .blk-rating {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 24px;
+    font-size: var(--rating-size, 15px);
+    color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blk.names.rating",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:blk.settings.product",
+      "info": "t:blk.info.leave_empty_on_product_templates_to_use_the"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:blk.settings.link",
+      "info": "t:blk.info.for_example_a_link_to_the_reviews_on_the_pag"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_value",
+      "label": "t:blk.settings.show_value",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "t:blk.settings.show_number_of_reviews",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.style"
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "t:blk.settings.star_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "t:blk.settings.text_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.rating",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

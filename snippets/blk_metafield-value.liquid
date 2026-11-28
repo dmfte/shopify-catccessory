@@ -1,0 +1,88 @@
+{%- doc -%}
+  Renders any metafield or metaobject field by its type: rich text, images, links, references, dates,
+  yes/no, lists and plain values. Blank fields render nothing. Wrap the call in a capture to test for blank.
+
+  @param {object} field - Metafield, or metaobject field.
+  @param {string} [image_sizes] - `sizes` attribute for images, default 100vw.
+  @param {string} [image_class] - Class for images.
+  @param {string} [alt] - Alt text for images without one.
+
+  @example
+  {% render 'blk_metafield-value', field: product.metafields.custom.care %}
+{%- enddoc -%}
+
+{%- liquid
+  assign field_type = field.type
+  assign value = field.value
+  assign image_sizes = image_sizes | default: '100vw'
+-%}
+{%- if value != blank or field_type == 'boolean' -%}
+  {%- case field_type -%}
+    {%- when 'rich_text_field' -%}
+      {{ field | metafield_tag }}
+    {%- when 'multi_line_text_field' -%}
+      {{ value | escape | newline_to_br }}
+    {%- when 'single_line_text_field', 'number_integer', 'number_decimal', 'id' -%}
+      {{ value | escape }}
+    {%- when 'url' -%}
+      <a class="blk-focus" href="{{ value }}">{{ value | remove: 'https://' | remove: 'http://' | escape }}</a>
+    {%- when 'boolean' -%}
+      {%- if value -%}
+        {{ 'blk.metafield.yes' | t }}
+      {%- else -%}
+        {{ 'blk.metafield.no' | t }}
+      {%- endif -%}
+    {%- when 'date', 'date_time' -%}
+      {{ value | time_tag: format: 'date' }}
+    {%- when 'file_reference' -%}
+      {%- liquid
+        assign image_alt = value.alt
+        assign extension = image_alt | split: '.' | last | downcase
+        if 'png,jpg,jpeg,webp,gif' contains extension and image_alt contains '.'
+          # Shopify fills new files' alt text with the file name, which says nothing
+          assign image_alt = ''
+        endif
+        assign image_alt = image_alt | default: alt | default: ''
+      -%}
+      {%- if value.media_type == 'image' -%}
+        {{
+          value
+          | image_url: width: 2400
+          | image_tag:
+            widths: '320, 480, 720, 960, 1200, 1600, 2400',
+            sizes: image_sizes,
+            alt: image_alt,
+            loading: 'lazy',
+            class: image_class
+        }}
+      {%- elsif value.url != blank -%}
+        <a class="blk-focus" href="{{ value.url }}">{{ image_alt | escape }}</a>
+      {%- endif -%}
+    {%- when 'product_reference', 'collection_reference', 'page_reference', 'article_reference' -%}
+      <a class="blk-focus" href="{{ value.url }}">{{ value.title | escape }}</a>
+    {%- when 'metaobject_reference' -%}
+      {%- if value.system.url != blank -%}
+        <a class="blk-focus" href="{{ value.system.url }}">{{ value.name.value | default: value.title.value | escape }}</a>
+      {%- else -%}
+        {{ value.name.value | default: value.title.value | escape }}
+      {%- endif -%}
+    {%- when 'list.metaobject_reference' -%}
+      {%- for entry in value -%}
+        {%- if entry.system.url != blank -%}
+          <a class="blk-focus" href="{{ entry.system.url }}">{{ entry.name.value | default: entry.title.value | escape }}</a>
+        {%- else -%}
+          {{ entry.name.value | default: entry.title.value | escape }}
+        {%- endif -%}
+        {%- unless forloop.last -%},&#32;{%- endunless -%}
+      {%- endfor -%}
+    {%- when 'list.product_reference', 'list.collection_reference', 'list.page_reference' -%}
+      {%- for entry in value -%}
+        <a class="blk-focus" href="{{ entry.url }}">{{ entry.title | escape }}</a>
+        {%- unless forloop.last -%},&#32;{%- endunless -%}
+      {%- endfor -%}
+    {%- when 'list.single_line_text_field', 'list.number_integer', 'list.number_decimal' -%}
+      {{ value | join: ', ' | escape }}
+    {%- else -%}
+      {{ field | metafield_text | escape }}
+  {%- endcase -%}
+{%- endif -%}

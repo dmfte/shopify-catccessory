@@ -1,0 +1,769 @@
+{% doc %}
+  Repeater: loops over the entries of any metaobject type and maps their fields, by key, onto one of
+  five layouts (cards, rows, quotes, accordion, images). Entries sort by a number field when one is
+  given. Links go to the link field, else to the entry's own page when it has one.
+  Child blocks are the fallback: they render only when there are no entries. The heading lives in the
+  block so it disappears together with an empty list.
+{% enddoc %}
+
+{% liquid
+  assign type = block.settings.metaobject_type | strip
+  assign limit = block.settings.limit
+  assign layout = block.settings.layout
+  assign level = block.settings.heading_level | default: 'h3'
+  assign key_title = block.settings.title_field | strip
+  assign key_eyebrow = block.settings.eyebrow_field | strip
+  assign key_text = block.settings.text_field | strip
+  assign key_image = block.settings.image_field | strip
+  assign key_rating = block.settings.rating_field | strip
+  assign key_link = block.settings.link_field | strip
+  assign key_sort = block.settings.sort_field | strip
+  assign meta_keys = block.settings.meta_fields | split: ','
+  assign link_label = block.settings.link_label | strip
+  assign list_heading = block.settings.heading | strip
+  assign list_eyebrow = block.settings.eyebrow | strip
+
+  assign entries = blank
+  if type != blank
+    assign entries = metaobjects[type].values
+  endif
+  assign count = entries.size | default: 0
+
+  assign order = ''
+  for entry in entries
+    assign position = 99999
+    if key_sort != blank and entry[key_sort].value != blank
+      assign position = entry[key_sort].value | plus: 0
+    endif
+    assign sort_key = position | plus: 1000000
+    assign index_key = forloop.index0 | plus: 1000
+    assign order = order | append: sort_key | append: '|' | append: index_key | append: ','
+  endfor
+  assign order = order | split: ',' | sort
+
+  assign image_sizes = '(min-width: 750px) 33vw, 100vw'
+  if layout == 'rows'
+    assign image_sizes = '160px'
+  endif
+%}
+{% if count > 0 %}
+  {% style %}
+    {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
+    #shopify-block-{{ block.id }} {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      --molist-columns: {{ block.settings.columns }};
+      --molist-columns-mobile: {{ block.settings.columns_mobile }};
+      --molist-gap: {{ block.settings.gap }}px;
+      --molist-gap-mobile: {{ block.settings.gap_mobile }}px;
+      --molist-radius: {{ block.settings.image_radius }}px;
+      --molist-ratio: {{ block.settings.image_ratio }};
+      --molist-title-size: {{ block.settings.title_size }}px;
+      --accordion-title-size: {{ block.settings.title_size }}px;
+      --accordion-title-size-mobile: {{ block.settings.title_size }}px;
+    }
+  {% endstyle %}
+  <div class="blk-molist blk-molist--{{ layout }}" {{ block.shopify_attributes }}>
+    {% if list_heading != blank or list_eyebrow != blank %}
+      <div class="blk-molist__head">
+        {% if list_eyebrow != blank %}
+          <p class="blk-molist__eyebrow">{{ list_eyebrow | escape }}</p>
+        {% endif %}
+        {% if list_heading != blank %}
+          <h2 class="blk-molist__heading">{{ list_heading | escape }}</h2>
+        {% endif %}
+      </div>
+    {% endif %}
+    <ul class="blk-molist__list" role="list">
+      {% for item in order limit: limit %}
+        {% liquid
+          assign index = item | split: '|' | last | minus: 1000
+        %}
+        {% for entry in entries offset: index limit: 1 %}
+          {% liquid
+            assign title = entry[key_title].value
+            assign image = entry[key_image].value
+            assign entry_url = entry[key_link].value | default: entry.system.url | default: block.settings.fallback_link
+          %}
+          {%- capture text_html -%}
+            {%- if key_text != blank -%}{% render 'blk_metafield-value', field: entry[key_text] %}{%- endif -%}
+          {%- endcapture -%}
+          {%- capture image_html -%}
+            {%- if key_image != blank and image != blank -%}
+              {% render 'blk_metafield-value',
+                field: entry[key_image],
+                image_sizes: image_sizes,
+                image_class: 'blk-molist__image'
+              %}
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- capture meta_html -%}
+            {%- assign meta_parts = '' -%}
+            {%- for meta_key in meta_keys -%}
+              {%- assign clean_key = meta_key | strip -%}
+              {%- capture part -%}{% render 'blk_metafield-value', field: entry[clean_key] %}{%- endcapture -%}
+              {%- if part != blank -%}
+                {%- if meta_parts != '' %} <span aria-hidden="true">·</span> {% endif -%}
+                {{- part -}}
+                {%- assign meta_parts = 'x' -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- capture title_html -%}
+            {%- if title != blank -%}
+              <{{ level }} class="blk-molist__title">
+                {%- if entry_url != blank -%}
+                  <a class="blk-molist__link blk-focus" href="{{ entry_url }}">
+                    {{- title | escape -}}
+                  </a>
+                {%- else -%}
+                  {{- title | escape -}}
+                {%- endif -%}
+              </{{ level }}>
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign eyebrow = entry[key_eyebrow].value -%}
+          <li class="blk-molist__item">
+            {% case layout %}
+              {% when 'accordion' %}
+                {% render 'blk_accordion-item', title: title, heading_level: level, content: text_html %}
+              {% when 'quotes' %}
+                <figure class="blk-molist__quote">
+                  {% if key_rating != blank and entry[key_rating].value != blank %}
+                    {% liquid
+                      assign rating = entry[key_rating].value.rating | default: entry[key_rating].value
+                      assign rating_max = entry[key_rating].value.scale_max | default: 5
+                    %}
+                    <p class="blk-molist__rating">
+                      {% render 'blk_stars', rating: rating, scale_max: rating_max %}
+                      <span class="visually-hidden">{{ 'blk.rating.label' | t: rating: rating, max: rating_max }}</span>
+                    </p>
+                  {% endif %}
+                  <blockquote class="blk-molist__text">{{ text_html }}</blockquote>
+                  <figcaption class="blk-molist__caption">
+                    {{ image_html }}
+                    <span>
+                      {% if title != blank %}
+                        <strong>{{ title | escape }}</strong>
+                      {% endif %}
+                      {% if meta_html != blank %}
+                        <span class="blk-molist__meta">{{ meta_html }}</span>
+                      {% endif %}
+                    </span>
+                  </figcaption>
+                </figure>
+              {% when 'images' %}
+                <figure class="blk-molist__figure">
+                  {{ image_html }}
+                  {% if title != blank or text_html != blank %}
+                    <figcaption class="blk-molist__text">
+                      {%- if entry_url != blank and title != blank -%}
+                        <a class="blk-focus" href="{{ entry_url }}">{{ title | escape }}</a>
+                      {%- else -%}
+                        {{- title | escape -}}
+                      {%- endif -%}
+                      {{ text_html }}
+                    </figcaption>
+                  {% endif %}
+                </figure>
+              {% else %}
+                {{ image_html }}
+                <div class="blk-molist__body">
+                  {% if eyebrow != blank %}
+                    <p class="blk-molist__eyebrow">{{ eyebrow | escape }}</p>
+                  {% endif %}
+                  {{ title_html }}
+                  {% if meta_html != blank %}
+                    <p class="blk-molist__meta">{{ meta_html }}</p>
+                  {% endif %}
+                  {% if text_html != blank %}
+                    <div class="blk-molist__text">{{ text_html }}</div>
+                  {% endif %}
+                </div>
+                {% if link_label != blank and entry_url != blank %}
+                  <span class="blk-molist__action" aria-hidden="true">
+                    {{- link_label | escape -}}
+                    {%- render 'blk_icon', icon: 'arrow-right' -%}
+                  </span>
+                {% endif %}
+            {% endcase %}
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  {% style %}
+    #shopify-block-{{ block.id }} {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      {%- if block.settings.show_desktop == false and block.settings.show_mobile == false %}
+      display: none;
+      {%- endif %}
+    }
+  {% endstyle %}
+  <div class="blk-molist__fallback" {{ block.shopify_attributes }}>
+    {% if request.design_mode and block.blocks.size == 0 %}
+      <div class="blk-empty">{{ 'blk.placeholders.no_entries' | t }}</div>
+    {% endif %}
+    {% content_for 'blocks' %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .blk-molist__fallback {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .blk-molist {
+    color: var(--color-foreground);
+
+    & .blk-molist__head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    & .blk-molist__heading {
+      margin: 0;
+      color: var(--color-primary-button-background);
+    }
+
+    & .blk-molist__eyebrow {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-primary-button-background);
+    }
+
+    & .blk-molist__list {
+      display: grid;
+      grid-template-columns: repeat(var(--molist-columns, 3), minmax(0, 1fr));
+      gap: var(--molist-gap, 32px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @media screen and (max-width: 749px) {
+        grid-template-columns: repeat(var(--molist-columns-mobile, 1), minmax(0, 1fr));
+        gap: var(--molist-gap-mobile, 24px);
+      }
+    }
+
+    & .blk-molist__item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    & .blk-molist__image {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--molist-ratio, 4 / 3);
+      border-radius: var(--molist-radius, 0);
+      object-fit: cover;
+    }
+
+    & .blk-molist__body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    & .blk-molist__title {
+      margin: 0;
+      font-size: var(--molist-title-size, 24px);
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--color-foreground-heading);
+    }
+
+    & .blk-molist__link {
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+
+      &:is(:hover, :focus-visible) {
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+      }
+    }
+
+    & .blk-molist__meta {
+      margin: 0;
+      font-size: 15px;
+      line-height: 22px;
+    }
+
+    & .blk-molist__text > * {
+      margin: 0;
+    }
+
+    /* Links inside a card stay clickable above the stretched title link */
+    & :is(.blk-molist__meta, .blk-molist__text) a {
+      position: relative;
+      z-index: 2;
+    }
+
+    & .blk-molist__action {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--color-primary-button-background);
+    }
+
+    & .blk-molist__quote,
+    & .blk-molist__figure {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+    }
+
+    & .blk-molist__rating,
+    & .blk-molist__quote .blk-molist__text {
+      margin: 0;
+    }
+
+    & .blk-molist__quote .blk-molist__text {
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    & .blk-molist__caption {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      & strong,
+      & .blk-molist__meta {
+        display: block;
+      }
+
+      & .blk-molist__image {
+        width: 48px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+    }
+
+    &.blk-molist--rows {
+      & .blk-molist__list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+      }
+
+      & .blk-molist__item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        min-height: 112px;
+        box-sizing: border-box;
+        padding: 20px 12px;
+        border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+
+        @media screen and (max-width: 749px) {
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 12px;
+          padding: 20px 4px;
+        }
+      }
+
+      & .blk-molist__image {
+        width: 80px;
+        aspect-ratio: 1;
+      }
+
+      & .blk-molist__body {
+        flex: 1 1 auto;
+        gap: 6px;
+      }
+    }
+
+    &.blk-molist--accordion .blk-molist__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    &.blk-molist--accordion .blk-molist__item {
+      display: block;
+      border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+
+      &:first-child {
+        border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blk.names.metaobject_list",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "text",
+      "id": "metaobject_type",
+      "label": "t:blk.settings.metaobject_type",
+      "info": "t:blk.info.the_type_of_the_definition_in_settings_custo"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:blk.settings.small_heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blk.settings.heading",
+      "info": "t:blk.info.hidden_together_with_the_list_when_there_are"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:blk.settings.maximum_entries",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:blk.settings.layout",
+      "options": [
+        { "value": "cards", "label": "t:blk.options.cards" },
+        { "value": "rows", "label": "t:blk.options.rows" },
+        { "value": "quotes", "label": "t:blk.options.quotes" },
+        { "value": "accordion", "label": "t:blk.options.accordion" },
+        { "value": "images", "label": "t:blk.options.images" }
+      ],
+      "default": "cards"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.fields",
+      "info": "t:blk.info.keys_of_the_fields_to_show_leave_empty_what"
+    },
+    {
+      "type": "text",
+      "id": "title_field",
+      "label": "t:blk.settings.title_field",
+      "default": "t:blk.defaults.title",
+      "info": "t:blk.info.field_key_as_written_in_the_metaobject_defin"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_field",
+      "label": "t:blk.settings.small_heading_field"
+    },
+    {
+      "type": "text",
+      "id": "text_field",
+      "label": "t:blk.settings.text_field"
+    },
+    {
+      "type": "text",
+      "id": "image_field",
+      "label": "t:blk.settings.image_field"
+    },
+    {
+      "type": "text",
+      "id": "meta_fields",
+      "label": "t:blk.settings.detail_fields",
+      "info": "t:blk.info.separate_keys_with_commas"
+    },
+    {
+      "type": "text",
+      "id": "rating_field",
+      "label": "t:blk.settings.rating_field",
+      "info": "t:blk.info.used_by_the_quotes_layout"
+    },
+    {
+      "type": "text",
+      "id": "sort_field",
+      "label": "t:blk.settings.sort_field",
+      "info": "t:blk.info.a_number_field_lower_numbers_come_first"
+    },
+    {
+      "type": "text",
+      "id": "link_field",
+      "label": "t:blk.settings.link_field",
+      "info": "t:blk.info.leave_empty_to_link_to_the_entry_s_own_page"
+    },
+    {
+      "type": "url",
+      "id": "fallback_link",
+      "label": "t:blk.settings.fallback_link",
+      "info": "t:blk.info.used_by_entries_without_a_link_or_page_of_th"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:blk.settings.link_label",
+      "info": "t:blk.info.shown_next_to_each_entry_in_cards_and_rows"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.style"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.title_level",
+      "options": [
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "h3",
+      "info": "t:blk.info.what_screen_readers_announce_it_does_not_cha"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "t:blk.settings.title_size",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:blk.settings.image_shape",
+      "options": [
+        { "value": "1 / 1", "label": "t:blk.options.square_1_1" },
+        { "value": "4 / 3", "label": "t:blk.options.classic_4_3" },
+        { "value": "3 / 4", "label": "t:blk.options.tall_3_4" },
+        { "value": "16 / 9", "label": "t:blk.options.wide_16_9" }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "t:blk.settings.image_corner_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:blk.settings.columns",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "t:blk.settings.columns",
+      "min": 1,
+      "max": 2,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "t:blk.settings.gap_between_items",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.metaobject_list",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

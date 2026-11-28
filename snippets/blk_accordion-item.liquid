@@ -1,0 +1,99 @@
+{%- doc -%}
+  One disclosure row: a native `<details>` with a heading in its summary. Shared by blk_accordion-item and
+  blk_metaobject-list. Reads --accordion-padding and --accordion-title-size from its container.
+
+  @param {string} title - Row title.
+  @param {string} [heading_level] - Title tag, default 'h3'.
+  @param {string} [class] - Extra class for the title, e.g. a type preset.
+  @param {string} [content] - Row content HTML.
+  @param {boolean} [open] - Open by default.
+  @param {string} [attributes] - Extra attributes for the root element.
+
+  @example
+  {% render 'blk_accordion-item', title: 'Is shipping free?', content: answer %}
+{%- enddoc -%}
+
+{%- assign heading_level = heading_level | default: 'h3' -%}
+<details
+  class="blk-accordion-item"
+  {% if open %}
+    open
+  {% endif %}
+  {{ attributes }}
+>
+  <summary class="blk-accordion-item__summary blk-focus">
+    <{{ heading_level }} class="blk-accordion-item__title {{ class }}">{{ title | escape }}</{{ heading_level }}>
+    {% render 'blk_icon', icon: 'plus', class: 'blk-accordion-item__plus' %}
+    {% render 'blk_icon', icon: 'chevron-down', class: 'blk-accordion-item__chevron' %}
+  </summary>
+  <div class="blk-accordion-item__content">{{ content }}</div>
+</details>
+
+{% stylesheet %}
+  .blk-accordion-item {
+    & .blk-accordion-item__summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+      padding-block: var(--accordion-padding, 16px);
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & .blk-accordion-item__title {
+      margin: 0;
+      font-size: var(--accordion-title-size, 18px);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--color-foreground-heading);
+
+      @media screen and (max-width: 749px) {
+        font-size: var(--accordion-title-size-mobile, 17px);
+      }
+    }
+
+    & .blk-icon {
+      color: var(--color-primary-button-background);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 200ms ease;
+      }
+    }
+
+    &[open] > .blk-accordion-item__summary .blk-accordion-item__plus {
+      rotate: 45deg;
+    }
+
+    &[open] > .blk-accordion-item__summary .blk-accordion-item__chevron {
+      rotate: 180deg;
+    }
+
+    & .blk-accordion-item__content {
+      padding-bottom: calc(var(--accordion-padding, 16px) + 4px);
+      color: var(--color-foreground);
+
+      & > :first-child {
+        margin-top: 0;
+      }
+
+      & > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .blk-accordion--plus .blk-accordion-item__chevron,
+  .blk-accordion--chevron .blk-accordion-item__plus {
+    display: none;
+  }
+
+  :not(.blk-accordion) > .shopify-block > .blk-accordion-item .blk-accordion-item__chevron {
+    display: none;
+  }
+{% endstylesheet %}

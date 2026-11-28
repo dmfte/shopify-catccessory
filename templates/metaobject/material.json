@@ -1,0 +1,158 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */{
+  "sections": {
+    "material": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Material",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 88,
+            "padding_bottom": 88,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 48,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-row",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 80,
+                "gap_mobile": 32,
+                "vertical_alignment": "top",
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%"
+              },
+              "blocks": {
+                "text": {
+                  "type": "blk_flex-col",
+                  "name": "Text",
+                  "settings": {
+                    "width": "fill",
+                    "gap": 16,
+                    "gap_mobile": 14,
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "eyebrow": {
+                      "type": "blk_richtext",
+                      "name": "Eyebrow",
+                      "settings": {
+                        "richtext": "<p>Our materials</p>",
+                        "p_style": "eyebrow",
+                        "text_color": "accent"
+                      }
+                    },
+                    "title": {
+                      "type": "blk_metafield",
+                      "name": "Name",
+                      "settings": {
+                        "resource": "metaobject",
+                        "metafield": "name",
+                        "heading_level": "h1",
+                        "type_preset": "h1",
+                        "text_color": "accent"
+                      }
+                    },
+                    "summary": {
+                      "type": "blk_metafield",
+                      "name": "Summary",
+                      "settings": {
+                        "resource": "metaobject",
+                        "metafield": "summary",
+                        "text_size": 18
+                      }
+                    },
+                    "text": {
+                      "type": "blk_metafield",
+                      "name": "Description",
+                      "settings": {
+                        "resource": "metaobject",
+                        "metafield": "description"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "eyebrow",
+                    "title",
+                    "summary",
+                    "text"
+                  ]
+                },
+                "image": {
+                  "type": "blk_flex-col",
+                  "name": "Image",
+                  "settings": {
+                    "custom_width": "480px",
+                    "width": "custom",
+                    "width_mobile": "custom",
+                    "custom_width_mobile": "100%",
+                    "vertical_alignment": "top",
+                    "horizontal_alignment": "left"
+                  },
+                  "blocks": {
+                    "image": {
+                      "type": "blk_metafield",
+                      "name": "Image",
+                      "settings": {
+                        "resource": "metaobject",
+                        "metafield": "image",
+                        "image_radius": 4
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "image"
+                  ]
+                }
+              },
+              "block_order": [
+                "text",
+                "image"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Material",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
+    }
+  },
+  "order": [
+    "material"
+  ]
+}

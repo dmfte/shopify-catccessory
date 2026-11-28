@@ -1,0 +1,327 @@
+{% doc %}
+  One labelled field for blk_form: text, email, phone, link, number, date, long text, select, choices
+  (pills), checkboxes or a single checkbox. The submitted name is `contact[...]`: Shopify's own keys for
+  name, email, phone and message, the label for everything else. Give each field in a form its own label.
+  Markup, styles and states come from `snippets/blk_field.liquid`.
+{% enddoc %}
+
+{% liquid
+  assign label = block.settings.label | strip
+  assign type = block.settings.field_type
+  assign autocomplete = ''
+  assign key = label | remove: '[' | remove: ']'
+
+  case type
+    when 'email'
+      assign key = 'email'
+      assign autocomplete = 'email'
+    when 'tel'
+      assign key = 'phone'
+      assign autocomplete = 'tel'
+    when 'url'
+      assign autocomplete = 'off'
+    when 'text'
+      if block.settings.field_purpose == 'name'
+        assign key = 'name'
+        assign autocomplete = 'name'
+      endif
+    when 'textarea'
+      if block.settings.field_purpose == 'body'
+        assign key = 'body'
+      endif
+  endcase
+
+  assign name = 'contact[' | append: key | append: ']'
+  assign field_id = 'blk-field-' | append: block.id
+
+  assign value = ''
+  if key == 'email' and customer
+    assign value = customer.email
+  elsif key == 'name' and customer
+    assign value = customer.name
+  endif
+%}
+{% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings, paint: false %}
+
+  #shopify-block-{{ block.id }} {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+{% endstyle %}
+{% if label != blank %}
+  {% render 'blk_field',
+    id: field_id,
+    name: name,
+    label: label,
+    label_html: block.settings.checkbox_label,
+    type: type,
+    style: block.settings.style,
+    hide_label: block.settings.hide_label,
+    placeholder: block.settings.placeholder,
+    help: block.settings.help,
+    options: block.settings.choices,
+    required: block.settings.required,
+    rows: block.settings.rows,
+    autocomplete: autocomplete,
+    value: value,
+    attributes: block.shopify_attributes
+  %}
+{% elsif request.design_mode %}
+  <div class="blk-empty" {{ block.shopify_attributes }}>{{ 'blk.placeholders.add_label' | t }}</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:blk.names.form_field",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:blk.content.content"
+    },
+    {
+      "type": "select",
+      "id": "field_type",
+      "label": "t:blk.settings.field_type",
+      "options": [
+        { "value": "text", "label": "t:blk.options.text" },
+        { "value": "email", "label": "t:blk.options.email" },
+        { "value": "tel", "label": "t:blk.options.phone" },
+        { "value": "url", "label": "t:blk.options.link" },
+        { "value": "number", "label": "t:blk.options.number" },
+        { "value": "date", "label": "t:blk.options.date" },
+        { "value": "textarea", "label": "t:blk.options.long_text" },
+        { "value": "select", "label": "t:blk.options.dropdown" },
+        { "value": "choices", "label": "t:blk.options.choices_pick_one" },
+        { "value": "checkboxes", "label": "t:blk.options.checkboxes_pick_several" },
+        { "value": "checkbox", "label": "t:blk.options.single_checkbox" }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blk.settings.label",
+      "default": "t:blk.defaults.label",
+      "info": "t:blk.info.always_read_by_screen_readers_even_when_hidd_2"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_label",
+      "label": "t:blk.settings.hide_label",
+      "default": false
+    },
+    {
+      "type": "richtext",
+      "id": "checkbox_label",
+      "label": "t:blk.settings.checkbox_text",
+      "info": "t:blk.info.use_it_to_link_to_your_terms_leave_empty_to",
+      "visible_if": "{{ block.settings.field_type == 'checkbox' }}"
+    },
+    {
+      "type": "select",
+      "id": "field_purpose",
+      "label": "t:blk.settings.used_for",
+      "options": [
+        { "value": "custom", "label": "t:blk.options.something_else" },
+        { "value": "name", "label": "t:blk.options.visitor_s_name" },
+        { "value": "body", "label": "t:blk.options.main_message" }
+      ],
+      "default": "custom",
+      "info": "t:blk.info.name_and_message_fill_shopify_s_own_fields_i",
+      "visible_if": "{{ block.settings.field_type == 'text' or block.settings.field_type == 'textarea' }}"
+    },
+    {
+      "type": "text",
+      "id": "choices",
+      "label": "t:blk.settings.options",
+      "info": "t:blk.info.separate_options_with_commas",
+      "visible_if": "{{ block.settings.field_type == 'select' or block.settings.field_type == 'choices' or block.settings.field_type == 'checkboxes' }}"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "t:blk.settings.placeholder",
+      "info": "t:blk.info.an_example_of_the_expected_text_it_does_not",
+      "visible_if": "{{ block.settings.field_type != 'choices' and block.settings.field_type != 'checkboxes' and block.settings.field_type != 'checkbox' and block.settings.field_type != 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "help",
+      "label": "t:blk.settings.help_text"
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "t:blk.settings.required",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "label": "t:blk.settings.lines",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6,
+      "visible_if": "{{ block.settings.field_type == 'textarea' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:blk.settings.style",
+      "options": [
+        { "value": "box", "label": "t:blk.options.box" },
+        { "value": "cat", "label": "t:blk.options.cat" }
+      ],
+      "default": "box",
+      "info": "t:blk.info.the_cat_works_on_single_line_fields"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "t:blk.settings.padding_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "t:blk.settings.padding_bottom",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_left_mobile",
+      "label": "t:blk.settings.padding_left",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "padding_right_mobile",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blk.names.form_field",
+      "category": "t:blk.categories.custom_blocks"
+    }
+  ]
+}
+{% endschema %}

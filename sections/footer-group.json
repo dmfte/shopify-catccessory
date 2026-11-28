@@ -6,8 +6,7 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */
-{
+ */{
   "type": "footer",
   "name": "Footer",
   "sections": {
@@ -190,29 +189,17 @@
                   ]
                 },
                 "email_signup_DHKbhA": {
-                  "type": "email-signup",
+                  "type": "blk_email-signup",
+                  "name": "Email signup",
                   "settings": {
-                    "width": "custom",
-                    "custom_width": 42,
-                    "inherit_color_scheme": true,
-                    "color_scheme": "",
-                    "heading": "",
-                    "heading_preset": "h3",
-                    "border_style": "cat",
-                    "border_width": 1,
-                    "border_radius": 100,
-                    "input_type_preset": "paragraph",
-                    "style_class": "button-unstyled",
-                    "display_type": "arrow",
-                    "label": "Sign up",
-                    "integrated_button": true,
-                    "button_type_preset": "paragraph",
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
+                    "label": "Email address",
+                    "hide_label": true,
+                    "placeholder": "Email address",
+                    "button_label": "Sign up",
+                    "style": "cat",
+                    "button_style": "icon",
+                    "max_width": 500
+                  }
                 }
               },
               "block_order": [

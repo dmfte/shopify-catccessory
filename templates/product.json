@@ -6,8 +6,7 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */
-{
+ */{
   "sections": {
     "main": {
       "type": "product-information",
@@ -410,10 +409,170 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "product-data": {
+      "type": "theme_blocks",
+      "blocks": {
+        "band": {
+          "type": "blk_flex-col",
+          "name": "Product data",
+          "settings": {
+            "horizontal_alignment": "center",
+            "horizontal_alignment_mobile": "center",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 25,
+            "padding_right": 25,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 25,
+            "padding_right_mobile": 25,
+            "width": "custom",
+            "custom_width": "100%",
+            "width_mobile": "custom",
+            "custom_width_mobile": "100%",
+            "vertical_alignment": "top"
+          },
+          "blocks": {
+            "content": {
+              "type": "blk_flex-col",
+              "name": "Content",
+              "settings": {
+                "max_width": "1200px",
+                "gap": 0,
+                "gap_mobile": 0,
+                "width": "custom",
+                "custom_width": "100%",
+                "width_mobile": "custom",
+                "custom_width_mobile": "100%",
+                "vertical_alignment": "top",
+                "horizontal_alignment": "left"
+              },
+              "blocks": {
+                "rating": {
+                  "type": "blk_rating",
+                  "name": "Rating",
+                  "settings": {
+                    "padding_top": 24,
+                    "padding_bottom": 0,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 24,
+                    "padding_bottom_mobile": 0,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  }
+                },
+                "specs": {
+                  "type": "blk_product-specs",
+                  "name": "Specifications",
+                  "settings": {
+                    "heading": "Specifications",
+                    "padding_top": 48,
+                    "padding_bottom": 48,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 32,
+                    "padding_bottom_mobile": 32,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  },
+                  "blocks": {
+                    "material": {
+                      "type": "blk_product-spec",
+                      "name": "Material",
+                      "settings": {
+                        "label": "Material",
+                        "metafield": "custom.materials"
+                      }
+                    },
+                    "dimensions": {
+                      "type": "blk_product-spec",
+                      "name": "Dimensions",
+                      "settings": {
+                        "label": "Dimensions",
+                        "metafield": "custom.dimensions"
+                      }
+                    },
+                    "care": {
+                      "type": "blk_product-spec",
+                      "name": "Care",
+                      "settings": {
+                        "label": "Care",
+                        "metafield": "custom.care"
+                      }
+                    },
+                    "cat": {
+                      "type": "blk_product-spec",
+                      "name": "Cat size",
+                      "settings": {
+                        "label": "Cat size",
+                        "metafield": "custom.cat_size_range"
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "material",
+                    "dimensions",
+                    "care",
+                    "cat"
+                  ]
+                },
+                "pairs": {
+                  "type": "blk_product-references",
+                  "name": "Pairs well with",
+                  "settings": {
+                    "metafield": "custom.pairs_with",
+                    "heading": "Pairs well with",
+                    "padding_top": 48,
+                    "padding_bottom": 48,
+                    "padding_left": 0,
+                    "padding_right": 0,
+                    "padding_top_mobile": 32,
+                    "padding_bottom_mobile": 32,
+                    "padding_left_mobile": 0,
+                    "padding_right_mobile": 0
+                  },
+                  "blocks": {
+                    "product-card": {
+                      "type": "blk_product-card",
+                      "name": "Card",
+                      "settings": {
+                        "clickable": true,
+                        "show_shop_now": false,
+                        "use_short_description": true,
+                        "heading_level": "h3"
+                      },
+                      "static": true
+                    }
+                  }
+                }
+              },
+              "block_order": [
+                "rating",
+                "specs",
+                "pairs"
+              ]
+            }
+          },
+          "block_order": [
+            "content"
+          ]
+        }
+      },
+      "block_order": [
+        "band"
+      ],
+      "name": "Product data",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "full_width": true
+      }
     }
   },
   "order": [
     "main",
+    "product-data",
     "product_recommendations_qggXJq"
   ]
 }

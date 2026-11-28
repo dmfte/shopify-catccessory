@@ -1,0 +1,111 @@
+{% doc %}
+  Outputs the box CSS every `blk_*` block shares, scoped to `#shopify-block-{{ id }}`: breakpoint
+  visibility, color scheme override, padding, margin and border. Render it first inside the block's
+  `{% style %}` tag, then add the block's own rules after it without touching `display`, `padding`
+  or `margin` (the mobile rules below would otherwise be overridden).
+
+  Reads these setting ids, all optional: show_desktop, show_mobile, inherit_color_scheme,
+  color_scheme, padding_{top,right,bottom,left}[_mobile], margin_{top,bottom}[_mobile],
+  border_style, border_width, corner_radius.
+
+  Its `{% stylesheet %}` also holds the utilities shared by all `blk_*` blocks: `.blk-focus`
+  (focus ring) and `.blk-empty` (theme-editor empty state).
+
+  @param {string} id - The block id.
+  @param {object} settings - The block's settings.
+  @param {string} [display] - `display` value while visible, default 'block'.
+  @param {boolean} [paint] - Whether a scheme override also paints the background, default true.
+
+  @example
+  {% style %}
+    {% render 'blk-box-styles', id: block.id, settings: block.settings, display: 'flex' %}
+  {% endstyle %}
+{% enddoc %}
+
+{%- liquid
+  assign display = display | default: 'block'
+  assign paint = paint | default: true, allow_false: true
+
+  assign display_desktop = display
+  if settings.show_desktop == false
+    assign display_desktop = 'none'
+  endif
+  assign display_mobile = display
+  if settings.show_mobile == false
+    assign display_mobile = 'none'
+  endif
+
+  assign sides = 'top,right,bottom,left' | split: ','
+  assign margin_sides = 'top,bottom' | split: ','
+  assign has_margin = false
+  for side in margin_sides
+    assign key = 'margin_' | append: side
+    assign key_mobile = key | append: '_mobile'
+    assign value = settings[key] | default: 0
+    assign value_mobile = settings[key_mobile] | default: 0
+    if value != 0 or value_mobile != 0
+      assign has_margin = true
+    endif
+  endfor
+-%}
+#shopify-block-{{ id }} {
+  display: {{ display_desktop }};
+  {%- if settings.inherit_color_scheme == false and settings.color_scheme %}
+  {% render 'blk-scheme-vars', scheme: settings.color_scheme %}
+  {%- if paint %}
+  background-color: var(--color-background);
+  {%- endif %}
+  color: var(--color-foreground);
+  {%- endif %}
+  {%- for side in sides %}
+  {%- assign key = 'padding_' | append: side %}
+  padding-{{ side }}: {{ settings[key] | default: 0 | at_least: 0 }}px;
+  {%- endfor %}
+  {%- if has_margin %}
+  {%- for side in margin_sides %}
+  {%- assign key = 'margin_' | append: side %}
+  margin-{{ side }}: {{ settings[key] | default: 0 }}px;
+  {%- endfor %}
+  {%- endif %}
+  {%- if settings.border_style != blank and settings.border_style != 'none' %}
+  border: {{ settings.border_width | default: 1 }}px {{ settings.border_style }} var(--color-border);
+  {%- endif %}
+  {%- if settings.corner_radius > 0 %}
+  border-radius: {{ settings.corner_radius }}px;
+  {%- endif %}
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-block-{{ id }} {
+    display: {{ display_mobile }};
+    {%- for side in sides %}
+    {%- assign key = 'padding_' | append: side | append: '_mobile' %}
+    padding-{{ side }}: {{ settings[key] | default: 0 | at_least: 0 }}px;
+    {%- endfor %}
+    {%- if has_margin %}
+    {%- for side in margin_sides %}
+    {%- assign key = 'margin_' | append: side | append: '_mobile' %}
+    margin-{{ side }}: {{ settings[key] | default: 0 }}px;
+    {%- endfor %}
+    {%- endif %}
+  }
+}
+
+{% stylesheet %}
+  /* Focus ring for every interactive blk_* element. Put it on an element that is not clipped:
+     clip-path and overflow: hidden cut outlines off. */
+  .blk-focus:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+
+  .blk-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
+    outline-offset: -2px;
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+  }
+{% endstylesheet %}

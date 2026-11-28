@@ -1,88 +1,251 @@
+{% doc %}
+  Background image for the parent block. Renders an absolutely positioned, decorative `<picture>` behind
+  the parent's other children, so the browser can discover, size and prioritize it like any image.
+  The parent becomes the positioning context through `:has(> .blk-bg)`.
+{% enddoc %}
+
 {% liquid
   assign image = block.settings.image
-  assign image_mobile = block.settings.image_mobile
-  assign marker = block.id | handle | prepend: 'bg-'
+  assign image_mobile = block.settings.image_mobile | default: image
+  assign image_desktop = image
+  assign base_image = image | default: image_mobile
+
+  assign show_desktop = block.settings.show_desktop
+  assign show_mobile = block.settings.show_mobile
+  if image_desktop == blank
+    assign show_desktop = false
+  endif
+
+  assign widths = '480, 750, 1100, 1500, 2000, 2600'
+  assign widths_list = widths | split: ', '
+  assign blank_pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+  assign loading = 'lazy'
+  assign fetchpriority = 'auto'
+  if block.settings.prioritize
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+  endif
+
+  assign overlay_rgb = 'var(--color-shadow-rgb)'
+  if block.settings.overlay_color == 'background'
+    assign overlay_rgb = 'var(--color-background-rgb)'
+  endif
 %}
-{% if image %}
-  <style id="{{ marker }}" {{ block.shopify_attributes }}>
-    :has(> #{{ marker }}) {
-      background-image: {% if block.settings.overlay != blank %}linear-gradient({{ block.settings.overlay }}, {{ block.settings.overlay }}), {% endif %}url('{{ image | image_url: width: 2000 }}');
-      background-size: cover;
-      background-position: {{ block.settings.position }};
-      background-repeat: no-repeat;
-      {%- if block.settings.fixed %}
-      background-attachment: fixed;
-      {%- endif %}
+{%- capture mobile_srcset -%}
+  {%- if image_mobile -%}
+    {%- for w in widths_list -%}
+      {{ image_mobile | image_url: width: w }} {{ w }}w{% unless forloop.last %}, {% endunless %}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{% if base_image != blank %}
+  <div
+    id="shopify-block-{{ block.id }}"
+    class="blk-bg{% if block.settings.fixed %} blk-bg--fixed{% endif %}"
+    aria-hidden="true"
+    {{ block.shopify_attributes }}
+  >
+    {% style %}
+      #shopify-block-{{ block.id }} {
+        display: {% if show_desktop %}block{% else %}none{% endif %};
+        --blk-bg-position: {{ block.settings.position }};
+        --blk-bg-overlay: rgb({{ overlay_rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }});
+        {%- if block.settings.inherit_color_scheme == false and block.settings.color_scheme %}
+        {% render 'blk-scheme-vars', scheme: block.settings.color_scheme %}
+        {%- endif %}
+      }
+
+      @media screen and (max-width: 749px) {
+        #shopify-block-{{ block.id }} {
+          display: {% if show_mobile %}block{% else %}none{% endif %};
+        }
+      }
+    {% endstyle %}
+    <picture>
+      {% unless show_desktop %}
+        <source media="(min-width: 750px)" srcset="{{ blank_pixel }}">
+      {% endunless %}
+      {% if show_mobile == false %}
+        <source media="(max-width: 749px)" srcset="{{ blank_pixel }}">
+      {% elsif block.settings.image_mobile != blank %}
+        <source media="(max-width: 749px)" srcset="{{ mobile_srcset | strip }}" sizes="100vw">
+      {% endif %}
+      {{
+        base_image
+        | image_url: width: 2600
+        | image_tag: widths: widths, sizes: '100vw', alt: '', loading: loading, fetchpriority: fetchpriority, class: 'blk-bg__image'
+      }}
+    </picture>
+  </div>
+{% elsif request.design_mode %}
+  <div
+    id="shopify-block-{{ block.id }}"
+    class="blk-bg blk-bg--empty"
+    aria-hidden="true"
+    {{ block.shopify_attributes }}
+  ></div>
+{% endif %}
+
+{% stylesheet %}
+  :has(> .blk-bg) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .blk-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+
+    & .blk-bg__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: var(--blk-bg-position);
     }
 
-    @media screen and (max-width: 749px) {
-      :has(> #{{ marker }}) {
-        background-image: {% if image_mobile %}{% if block.settings.overlay != blank %}linear-gradient({{ block.settings.overlay }}, {{ block.settings.overlay }}), {% endif %}url('{{ image_mobile | image_url: width: 1000 }}'){% else %}none{% endif %};
-      }
+    &:not(.blk-bg--empty)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: var(--blk-bg-overlay);
     }
-  </style>
-{% elsif request.design_mode %}
-  <style id="{{ marker }}" {{ block.shopify_attributes }}>
-    :has(> #{{ marker }}) {
+
+    &.blk-bg--empty {
       outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
       outline-offset: -2px;
     }
-  </style>
-{% endif %}
+  }
+
+  /* clip-path, unlike overflow, also clips a fixed-position child */
+  @media (min-width: 750px) and (prefers-reduced-motion: no-preference) {
+    .blk-bg--fixed {
+      clip-path: inset(0);
+
+      & .blk-bg__image {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+      }
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Background image",
+  "name": "t:blk.names.background_image",
   "tag": null,
   "settings": [
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Image",
-      "info": "Covers the whole parent block, keeping its original aspect ratio. Parts of the image may be cropped"
+      "label": "t:blk.settings.image",
+      "info": "t:blk.info.covers_the_whole_parent_block_keeping_its_or"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
-      "label": "Image (mobile)",
-      "info": "Leave empty to use the same image as desktop"
+      "label": "t:blk.settings.image_mobile",
+      "info": "t:blk.info.leave_empty_to_use_the_same_image_as_desktop"
     },
     {
       "type": "select",
       "id": "position",
-      "label": "Image position",
+      "label": "t:blk.settings.image_position",
       "options": [
-        { "value": "left top", "label": "Top left" },
-        { "value": "center top", "label": "Top center" },
-        { "value": "right top", "label": "Top right" },
-        { "value": "left center", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right center", "label": "Right" },
-        { "value": "left bottom", "label": "Bottom left" },
-        { "value": "center bottom", "label": "Bottom center" },
-        { "value": "right bottom", "label": "Bottom right" }
+        { "value": "left top", "label": "t:blk.options.top_left" },
+        { "value": "center top", "label": "t:blk.options.top_center" },
+        { "value": "right top", "label": "t:blk.options.top_right" },
+        { "value": "left center", "label": "t:blk.options.left" },
+        { "value": "center", "label": "t:blk.options.center" },
+        { "value": "right center", "label": "t:blk.options.right" },
+        { "value": "left bottom", "label": "t:blk.options.bottom_left" },
+        { "value": "center bottom", "label": "t:blk.options.bottom_center" },
+        { "value": "right bottom", "label": "t:blk.options.bottom_right" }
       ],
       "default": "center",
-      "info": "Which part of the image stays visible when it gets cropped"
+      "info": "t:blk.info.which_part_of_the_image_stays_visible_when_i"
     },
     {
-      "type": "color_background",
-      "id": "overlay",
-      "label": "Overlay",
-      "info": "A tint over the image, useful to keep text readable. Use the alpha channel to control its strength"
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:blk.settings.overlay_strength",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 0,
+      "info": "t:blk.info.a_tint_over_the_image_that_keeps_text_readab"
+    },
+    {
+      "type": "select",
+      "id": "overlay_color",
+      "label": "t:blk.settings.overlay_color",
+      "options": [
+        { "value": "shadow", "label": "t:blk.options.shadow" },
+        { "value": "background", "label": "t:blk.options.background" }
+      ],
+      "default": "shadow",
+      "info": "t:blk.info.taken_from_the_color_scheme"
+    },
+    {
+      "type": "checkbox",
+      "id": "prioritize",
+      "label": "t:blk.settings.prioritize_loading",
+      "default": false,
+      "info": "t:blk.info.turn_on_for_images_visible_without_scrolling"
     },
     {
       "type": "checkbox",
       "id": "fixed",
-      "label": "Fixed while scrolling",
+      "label": "t:blk.settings.fixed_while_scrolling",
       "default": false,
-      "info": "The image stays in place as the page scrolls. Not supported on most mobile devices"
+      "info": "t:blk.info.the_image_stays_in_place_as_the_page_scrolls"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "inherit_color_scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:blk.settings.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
     }
   ],
   "presets": [
     {
-      "name": "Background image",
-      "category": "Custom blocks"
+      "name": "t:blk.names.background_image",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

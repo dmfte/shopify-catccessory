@@ -1,16 +1,6 @@
 {% liquid
-  assign inherit_color_scheme = block.settings.inherit_color_scheme
-  if inherit_color_scheme == false
-    assign scheme = block.settings.color_scheme
-  endif
-
-  assign show_arrows = false
-  if block.settings.icons_style != 'none'
-    assign show_arrows = true
-  endif
-
   assign source = block.settings.source
-  assign blog = block.settings.blog
+  assign blog = block.settings.blog | default: closest.blog
   assign is_manual = false
   if source == 'manual'
     assign is_manual = true
@@ -31,13 +21,13 @@
   endif
 
   assign show_blog_hint = false
-  assign blog_hint_text = 'Select a blog'
+  assign blog_hint_text = 'blk.placeholders.select_blog' | t
   if is_manual == false and request.design_mode
     if blog == blank
       assign show_blog_hint = true
     elsif blog.articles_count == 0
       assign show_blog_hint = true
-      assign blog_hint_text = 'This blog has no articles yet'
+      assign blog_hint_text = 'blk.placeholders.blog_empty' | t
     endif
   endif
 
@@ -47,37 +37,30 @@
   endif
 %}
 {% style %}
+  {% render 'blk-box-styles', id: block.id, settings: block.settings %}
+
   #shopify-block-{{ block.id }} {
-    display: block;
-    --bcarousel-columns: {{ block.settings.columns }};
-    --bcarousel-mobile-columns: {{ block.settings.mobile_columns }};
-    --bcarousel-gap: {{ block.settings.columns_gap }}px;
-    {%- if inherit_color_scheme == false and scheme %}
-    {% render 'blk-scheme-vars', scheme: scheme %}
-    background-color: var(--color-background);
-    {%- endif %}
-    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px;
-  }
-  @media screen and (max-width: 749px) {
-    #shopify-block-{{ block.id }} {
-      padding: {{ block.settings.padding_top_mobile }}px {{ block.settings.padding_right_mobile }}px {{ block.settings.padding_bottom_mobile }}px {{ block.settings.padding_left_mobile }}px;
-    }
+    --carousel-columns: {{ block.settings.columns }};
+    --carousel-columns-mobile: {{ block.settings.mobile_columns }};
+    --carousel-gap: {{ block.settings.columns_gap }}px;
+    --bcard-radius: {{ block.settings.card_corner_radius }}px;
   }
 {% endstyle %}
 {% if show_blog_hint %}
-  <div class="bcarousel-empty-hint" {{ block.shopify_attributes }}>{{ blog_hint_text }}</div>
+  <div class="blk-empty" {{ block.shopify_attributes }}>{{ blog_hint_text }}</div>
 {% elsif show_content %}
   {% capture slides_html %}
     {% if is_manual %}
       {% content_for 'blocks' %}
     {% else %}
       {% for article in articles %}
-        <div class="bcarousel-slide">
+        <div>
           {% render 'blk_blog-card',
             article: article,
+            heading_level: block.settings.heading_level,
+            type_preset: block.settings.type_preset,
             show_image: block.settings.show_image,
             image_height: block.settings.image_height,
-            corner_radius: block.settings.card_corner_radius,
             show_date: block.settings.show_date,
             show_author: block.settings.show_author,
             show_excerpt: block.settings.show_excerpt,
@@ -87,81 +70,44 @@
       {% endfor %}
     {% endif %}
   {% endcapture %}
-  {% render 'slideshow',
-    class: 'bcarousel',
+  {% assign label = block.settings.carousel_label | strip %}
+  {% if label == blank %}
+    {% assign label = blog.title %}
+  {% endif %}
+  {% render 'blk_carousel',
+    id: block.id,
     slides: slides_html,
-    show_arrows: show_arrows,
-    icon_style: block.settings.icons_style,
-    icon_shape: block.settings.icons_shape,
-    auto_hide_controls: false,
-    infinite: false,
-    initial_slide: 0,
-    slide_count: slide_count,
+    label: label,
+    show_arrows: block.settings.show_arrows,
     attributes: block.shopify_attributes
   %}
 {% endif %}
 
-{% stylesheet %}
-  .bcarousel slideshow-slides {
-    gap: var(--bcarousel-gap, 12px);
-  }
-
-  .bcarousel-slide {
-    flex: 0 0 auto;
-    width: calc(
-      (100% - (var(--bcarousel-gap, 12px) * (var(--bcarousel-mobile-columns, 1) - 1))) /
-        var(--bcarousel-mobile-columns, 1)
-    );
-  }
-
-  @media screen and (min-width: 750px) {
-    .bcarousel-slide {
-      width: calc(
-        (100% - (var(--bcarousel-gap, 12px) * (var(--bcarousel-columns, 3) - 1))) / var(--bcarousel-columns, 3)
-      );
-    }
-  }
-
-  .bcarousel-empty-hint {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 150px;
-    outline: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
-    outline-offset: -2px;
-    color: rgb(var(--color-foreground-rgb) / 0.5);
-  }
-
-  .bcarousel .slideshow-control[disabled] {
-    display: none;
-  }
-{% endstylesheet %}
-
 {% schema %}
 {
-  "name": "Blog carousel",
+  "name": "t:blk.names.blog_carousel",
   "settings": [
     {
       "type": "select",
       "id": "source",
-      "label": "Source",
+      "label": "t:blk.settings.source",
       "options": [
-        { "value": "blog", "label": "Blog (auto-populate)" },
-        { "value": "manual", "label": "Individual articles" }
+        { "value": "blog", "label": "t:blk.options.blog_auto_populate" },
+        { "value": "manual", "label": "t:blk.options.individual_articles" }
       ],
       "default": "blog",
-      "info": "Blog pulls articles automatically. Individual articles lets you add Blog card blocks below and pick an article for each."
+      "info": "t:blk.info.blog_pulls_articles_automatically_individual"
     },
     {
       "type": "blog",
       "id": "blog",
-      "label": "Blog",
-      "info": "Only used when Source is set to Blog"
+      "label": "t:blk.settings.blog",
+      "info": "t:blk.info.only_used_when_source_is_set_to_blog_leave_e"
     },
     {
       "type": "range",
       "id": "article_limit",
-      "label": "Articles to show",
+      "label": "t:blk.settings.articles_to_show",
       "min": 2,
       "max": 20,
       "step": 1,
@@ -169,25 +115,65 @@
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
+      "type": "text",
+      "id": "carousel_label",
+      "label": "t:blk.settings.accessible_name",
+      "info": "t:blk.info.read_by_screen_readers_only_leave_empty_to_u"
+    },
+    {
       "type": "header",
-      "content": "Card",
+      "content": "t:blk.content.card",
+      "visible_if": "{{ block.settings.source == 'blog' }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "t:blk.settings.title_level",
+      "options": [
+        { "value": "h2", "label": "t:blk.options.heading_2" },
+        { "value": "h3", "label": "t:blk.options.heading_3" },
+        { "value": "h4", "label": "t:blk.options.heading_4" },
+        { "value": "h5", "label": "t:blk.options.heading_5" },
+        { "value": "h6", "label": "t:blk.options.heading_6" },
+        { "value": "p", "label": "t:blk.options.not_a_heading" }
+      ],
+      "default": "h3",
+      "info": "t:blk.info.what_screen_readers_announce_it_does_not_cha",
+      "visible_if": "{{ block.settings.source == 'blog' }}"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:blk.settings.title_style",
+      "options": [
+        { "value": "default", "label": "t:blk.options.default" },
+        { "value": "paragraph", "label": "t:blk.options.paragraph" },
+        { "value": "h1", "label": "t:blk.options.h1" },
+        { "value": "h2", "label": "t:blk.options.h2" },
+        { "value": "h3", "label": "t:blk.options.h3" },
+        { "value": "h4", "label": "t:blk.options.h4" },
+        { "value": "h5", "label": "t:blk.options.h5" },
+        { "value": "h6", "label": "t:blk.options.h6" }
+      ],
+      "default": "default",
+      "info": "t:blk.info.uses_a_typography_preset_from_the_theme_sett",
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
       "type": "checkbox",
       "id": "show_image",
-      "label": "Show image",
+      "label": "t:blk.settings.show_image",
       "default": true,
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
       "type": "select",
       "id": "image_height",
-      "label": "Image height",
+      "label": "t:blk.settings.image_height",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        { "value": "small", "label": "t:blk.options.small" },
+        { "value": "medium", "label": "t:blk.options.medium" },
+        { "value": "large", "label": "t:blk.options.large" }
       ],
       "default": "medium",
       "visible_if": "{{ block.settings.source == 'blog' and block.settings.show_image }}"
@@ -195,7 +181,7 @@
     {
       "type": "range",
       "id": "card_corner_radius",
-      "label": "Image corner radius",
+      "label": "t:blk.settings.image_corner_radius",
       "min": 0,
       "max": 40,
       "step": 2,
@@ -206,28 +192,28 @@
     {
       "type": "checkbox",
       "id": "show_date",
-      "label": "Show date",
+      "label": "t:blk.settings.show_date",
       "default": true,
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
       "type": "checkbox",
       "id": "show_author",
-      "label": "Show author",
+      "label": "t:blk.settings.show_author",
       "default": true,
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
       "type": "checkbox",
       "id": "show_excerpt",
-      "label": "Show excerpt",
+      "label": "t:blk.settings.show_excerpt",
       "default": true,
       "visible_if": "{{ block.settings.source == 'blog' }}"
     },
     {
       "type": "range",
       "id": "excerpt_words",
-      "label": "Excerpt length",
+      "label": "t:blk.settings.excerpt_length",
       "min": 5,
       "max": 60,
       "step": 5,
@@ -236,29 +222,83 @@
     },
     {
       "type": "header",
-      "content": "Appearance"
+      "content": "t:blk.content.colors"
     },
     {
       "type": "checkbox",
       "id": "inherit_color_scheme",
-      "label": "Inherit color scheme",
+      "label": "t:blk.settings.inherit_color_scheme",
       "default": true
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:blk.settings.color_scheme",
       "default": "scheme-1",
       "visible_if": "{{ block.settings.inherit_color_scheme == false }}"
     },
     {
       "type": "header",
-      "content": "Desktop settings"
+      "content": "t:blk.content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "t:blk.settings.show_on_desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blk.settings.show_on_mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blk.settings.border_style",
+      "options": [
+        { "value": "none", "label": "t:blk.options.none" },
+        { "value": "solid", "label": "t:blk.options.solid" },
+        { "value": "dashed", "label": "t:blk.options.dashed" },
+        { "value": "dotted", "label": "t:blk.options.dotted" }
+      ],
+      "default": "none",
+      "info": "t:blk.info.uses_the_color_scheme_s_border_color"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "t:blk.settings.border_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ block.settings.border_style != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:blk.settings.corner_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.desktop_settings"
     },
     {
       "type": "range",
       "id": "columns",
-      "label": "Columns",
+      "label": "t:blk.settings.columns",
       "min": 1,
       "max": 6,
       "step": 1,
@@ -267,7 +307,7 @@
     {
       "type": "range",
       "id": "columns_gap",
-      "label": "Gap between cards",
+      "label": "t:blk.settings.gap_between_cards",
       "min": 0,
       "max": 60,
       "step": 2,
@@ -275,78 +315,65 @@
       "default": 12
     },
     {
-      "type": "select",
-      "id": "icons_style",
-      "label": "Navigation icon",
-      "options": [
-        { "value": "arrow", "label": "Arrows" },
-        { "value": "chevron", "label": "Chevrons" },
-        { "value": "arrows_large", "label": "Arrows (large)" },
-        { "value": "chevron_large", "label": "Chevrons (large)" },
-        { "value": "none", "label": "None" }
-      ],
-      "default": "arrow"
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:blk.settings.show_arrows",
+      "default": true
     },
     {
-      "type": "select",
-      "id": "icons_shape",
-      "label": "Navigation icon background",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "square", "label": "Square" }
-      ],
-      "default": "none",
-      "visible_if": "{{ block.settings.icons_style != 'none' }}"
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_top",
-      "label": "Padding top",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_bottom",
-      "label": "Padding bottom",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_left",
-      "label": "Padding left",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_right",
-      "label": "Padding right",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_right",
       "default": 0
     },
     {
       "type": "header",
-      "content": "Mobile settings"
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom",
+      "label": "t:blk.settings.margin_bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.mobile_settings"
     },
     {
       "type": "select",
       "id": "mobile_columns",
-      "label": "Columns",
+      "label": "t:blk.settings.columns",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" }
@@ -354,43 +381,49 @@
       "default": "1"
     },
     {
-      "type": "range",
+      "type": "header",
+      "content": "t:blk.content.paddings",
+      "info": "t:blk.info.in_pixels"
+    },
+    {
+      "type": "number",
       "id": "padding_top_mobile",
-      "label": "Padding top",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_top",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_bottom_mobile",
-      "label": "Padding bottom",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_bottom",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_left_mobile",
-      "label": "Padding left",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_left",
       "default": 0
     },
     {
-      "type": "range",
+      "type": "number",
       "id": "padding_right_mobile",
-      "label": "Padding right",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
+      "label": "t:blk.settings.padding_right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blk.content.margins",
+      "info": "t:blk.info.in_pixels_negative_values_are_allowed"
+    },
+    {
+      "type": "number",
+      "id": "margin_top_mobile",
+      "label": "t:blk.settings.margin_top",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "margin_bottom_mobile",
+      "label": "t:blk.settings.margin_bottom",
       "default": 0
     }
   ],
@@ -399,8 +432,8 @@
   ],
   "presets": [
     {
-      "name": "Blog carousel",
-      "category": "Custom blocks"
+      "name": "t:blk.names.blog_carousel",
+      "category": "t:blk.categories.custom_blocks"
     }
   ]
 }

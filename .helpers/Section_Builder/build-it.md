@@ -37,6 +37,6 @@ SECTION_POSITION: replace the first one
 PRESET_NAME: "Image and text split"
 SCREEN_WIDTH: false
 STACK_ON_MOBILE: true
-SECTION_SCREENSHOTS: ".temp/Contact Us - hero.png", ".temp/Contact Us · Mobile - hero.png"
+SECTION_SCREENSHOTS: ".temp/contact-us/Contact Us - hero.png", ".temp/contact-us/Contact Us · Mobile - hero.png"
 UPLOADED_IMAGES: false
 DESIGN_LINK: <https://claude.ai/artifact/NMSvBhRMo19fbfZuTPS8BJ>
