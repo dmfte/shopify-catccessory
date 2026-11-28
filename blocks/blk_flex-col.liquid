@@ -145,6 +145,9 @@
     {%- if anchor_id != blank %}
     position: relative;
     {%- endif %}
+    {%- if block.settings.wrap %}
+    flex-wrap: wrap;
+    {%- endif %}
     {%- case block.settings.width %}
       {%- when 'fill' %}
     flex-grow: 1;
@@ -282,6 +285,13 @@
         { "value": "space_between", "label": "Space between" }
       ],
       "default": "top"
+    },
+    {
+      "type": "checkbox",
+      "id": "wrap",
+      "label": "Allow items to wrap",
+      "default": false,
+      "info": "Items move to a new line when they don't fit"
     },
     {
       "type": "select",
