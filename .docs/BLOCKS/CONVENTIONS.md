@@ -50,6 +50,8 @@ Target: WCAG 2.2 AA by default, whatever a merchant configures. A block that bre
 - Paddings (all sides) and margins (top, bottom) are `number` with `_mobile` twins, last in each group. No step to violate.
 - Sizes injected in CSS are ranges plus a unit select. Free text is escaped and never reaches a `clip-path`.
 - `show_desktop` and `show_mobile` on every block. A hidden image must not download.
+- Ranges need at least three steps, and rich text inside a preset must be literal HTML, not a `t:` key. Theme check
+  misses both; Shopify rejects the file on upload.
 - Keep to 40 settings where possible; theme check warns above that (`blk_richtext` has 42, `blk_flex-row` 41).
 
 ## Text and locales

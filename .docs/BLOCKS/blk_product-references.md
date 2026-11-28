@@ -15,7 +15,7 @@ Product cards from a list of products in a metafield.
 | `limit` | range 1–12 step 1 | `4` | Maximum entries |
 | `columns` | range 1–6 step 1 | `4` | Columns |
 | `gap` | range 0–60 step 2 px | `24` | Gap between items |
-| `columns_mobile` | range 1–2 step 1 | `2` | Columns (mobile) |
+| `columns_mobile` | range 1–3 step 1 | `2` | Columns (mobile) |
 
 Shared settings: color scheme, visibility, border and corner radius, paddings and top/bottom margins (`number`, with `_mobile` twins). See [CONVENTIONS](CONVENTIONS.md).
 

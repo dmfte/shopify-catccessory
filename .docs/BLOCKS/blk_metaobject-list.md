@@ -29,7 +29,7 @@ Repeater over the entries of any metaobject type.
 | `image_radius` | range 0–40 step 2 px | `0` | Image corner radius |
 | `columns` | range 1–6 step 1 | `3` | Columns |
 | `gap` | range 0–80 step 2 px | `32` | Gap between items |
-| `columns_mobile` | range 1–2 step 1 | `1` | Columns (mobile) |
+| `columns_mobile` | range 1–3 step 1 | `1` | Columns (mobile) |
 | `gap_mobile` | range 0–80 step 2 px | `24` | Gap between items (mobile) |
 
 Shared settings: color scheme, visibility, paddings and top/bottom margins (`number`, with `_mobile` twins). See [CONVENTIONS](CONVENTIONS.md).
